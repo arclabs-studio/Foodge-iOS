@@ -40,3 +40,22 @@ protocol CaseStore: Sendable {
     /// one corrupted day must never hide every other day's history.
     func allCases() async throws -> [SavedCase]
 }
+
+extension CaseStore {
+    /// The dish each saved day ended on, for steering tonight's pick away from a repeat (D139).
+    ///
+    /// One entry per day: the latest revision's recommendation, dated by when its evidence was
+    /// evaluated. Earlier re-runs of the same day and the runner-up do not count (D164). No
+    /// window is applied here — ``DishSelection`` owns "the last three local days", so the rule
+    /// has one source of truth.
+    func recentSelections() async throws -> [RecentDishSelection] {
+        try await allCases().compactMap { savedCase in
+            guard let latest = savedCase.latestRevision else { return nil }
+            return RecentDishSelection(
+                variantID: latest.dishOutcome.variantID,
+                family: latest.dishOutcome.family,
+                date: latest.evidence.evaluatedAt
+            )
+        }
+    }
+}

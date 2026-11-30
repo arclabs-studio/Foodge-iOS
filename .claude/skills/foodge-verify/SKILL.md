@@ -32,6 +32,7 @@ claim backed by evidence rather than an assumption. `totalFound: 0` is the evide
   {"targetName": "FoodgeTests", "testIdentifier": "CalorieProvenanceTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "CalorieReferenceCatalogueTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "CaseStoreTests"},
+  {"targetName": "FoodgeTests", "testIdentifier": "CaseStoreRecentSelectionsTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "CatalogueNameLocalizationTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "CheatMealAllowanceRuleTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "ContainerFactoryTests"},

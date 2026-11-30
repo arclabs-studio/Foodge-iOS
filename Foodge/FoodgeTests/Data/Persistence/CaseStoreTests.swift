@@ -332,4 +332,73 @@ struct CaseStoreTests {
         #expect(cases.count == 1)
         #expect(cases.first?.localDayKey == "2026-09-05")
     }
+
+    // MARK: - recentSelections
+
+    @Test("Recent selections are each day's latest recommendation, dated by its evidence")
+    func recentSelectionsReadTheLatestRecommendationOfEachDay() async throws {
+        // Given 5 September recorded twice — the second run recommends a different dish and
+        // carries a runner-up — and 6 September recorded once with a runner-up
+        let sut = try makeSUT()
+        try await sut.recordRevision(
+            makeDraft(
+                evidence: makeEvidence(day: 5),
+                dishOutcome: PersistedDishOutcome(
+                    variantID: "first.run", family: .burgers, alternativeVariantID: nil, alternativeFamily: nil
+                )
+            )
+        )
+        let latestFifth = makeEvidence(day: 5, hour: 21, minute: 0)
+        try await sut.recordRevision(
+            makeDraft(
+                evidence: latestFifth,
+                dishOutcome: PersistedDishOutcome(
+                    variantID: "second.run",
+                    family: .pizza,
+                    alternativeVariantID: "fifth.runnerUp",
+                    alternativeFamily: .tacos
+                )
+            )
+        )
+        let sixth = makeEvidence(day: 6)
+        try await sut.recordRevision(
+            makeDraft(
+                evidence: sixth,
+                dishOutcome: PersistedDishOutcome(
+                    variantID: "sixth.pick",
+                    family: .pasta,
+                    alternativeVariantID: "sixth.runnerUp",
+                    alternativeFamily: .tortilla
+                )
+            )
+        )
+
+        // When the recent selections are read
+        let recent = try await sut.recentSelections()
+
+        // Then there is exactly one entry per day: the latest revision's recommendation, dated
+        // by the evidence it was evaluated on. An earlier run, a runner-up or a revision-count
+        // implementation would each add or swap an entry. `PersistenceActor` stores `createdAt`
+        // as the evaluation time, so the evaluatedAt-versus-createdAt choice is pinned in
+        // `CaseStoreRecentSelectionsTests`, not here
+        #expect(
+            Set(recent) == [
+                RecentDishSelection(variantID: "second.run", family: .pizza, date: latestFifth.evaluatedAt),
+                RecentDishSelection(variantID: "sixth.pick", family: .pasta, date: sixth.evaluatedAt)
+            ]
+        )
+        #expect(recent.count == 2)
+    }
+
+    @Test("An empty store has no recent selections")
+    func anEmptyStoreHasNoRecentSelections() async throws {
+        // Given a store with nothing recorded
+        let sut = try makeSUT()
+
+        // When the recent selections are read
+        let recent = try await sut.recentSelections()
+
+        // Then there are none
+        #expect(recent.isEmpty)
+    }
 }
