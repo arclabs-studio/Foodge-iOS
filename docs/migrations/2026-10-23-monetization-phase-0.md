@@ -2,8 +2,8 @@
 > private monetization study, which is not in this repository. Figures taken from it (the ads
 > estimate in D152, the thresholds in D159) are the owner's estimates. Decisions D152–D161 are recorded in
 > `docs/implementation-tasks.md`, and the work units are WU-30-0 → WU-30-I in its section
-> "Post-launch — monetization Phase 0 (WU-30)". Questions Q1–Q7 below are open: they are
-> recorded with a recommendation each and are not decided.**
+> "Post-launch — monetization Phase 0 (WU-30)". Questions Q1–Q5 and Q7 below were decided on
+> 30 Nov 2026 as D165–D170, each as recommended; Q6 stays open until its Phase 1 unit.**
 >
 > **The judgement call everything follows from: monetization may never reach the rule or the
 > dish.** Entitlement is derived (D161), and a pack widens the pool, never the person's choice
@@ -123,7 +123,8 @@ of several sources together, labelled as such.
   stores, so this is the first real **`FoodgeSchemaV2`** (a lightweight added optional,
   `selectedJudgeRawValue: String?`), with a migration test from a V1 store fixture. That is a
   constitution requirement, and D10/D140 (rewrite V1 in place) no longer apply. V2 lands in
-  WU-30-E only.
+  the Phase 1 judge unit (WU-31) — D166 took the judge off the launch path, so launch ships no
+  schema change.
 - **Widget (WU-30-G):** the app writes a `Codable` snapshot — local day, category, dish ID,
   provenance label — to an App Group container after a saved verdict. The extension reads only
   that file, links no HealthKit, and does not default to MainActor isolation.
@@ -132,42 +133,43 @@ of several sources together, labelled as such.
 
 The ledger holds the six-field units. In order: **WU-30-I (admin, start now, in parallel) →
 WU-30-0 recency → A StoreKit foundation → B Foodge+ sheet and Restore → C tip jar → D case file →
-E judge + icon / F first pack → G free widget + intent → H listing and privacy.** Phases 1–3 are
+E alternate icons / F plant-based pack → G free widget + intent → H listing and privacy.** Phases 1–3 are
 stubs there.
 
 ## Open questions for the user
 
-Each has a recommendation. None is decided.
+Each has a recommendation. On 30 Nov 2026 the owner took the recommendation for Q1–Q5 and Q7
+(D165–D170, full text in the ledger). Q6 is still open.
 
-1. **Rigged verdict.** It conflicts with D138 and with the transparency promise; it is
+1. **Rigged verdict.** *Decided: D165.* It conflicts with D138 and with the transparency promise; it is
    pay-to-pick-food; and the evidence screen would show a verdict that the dish contradicts.
    **Recommendation: no.** If wanted, make it a purely cosmetic "bribe accepted" stamp on the real
    verdict, which leaves the dish unchanged.
-2. **Launch Foodge+ features, ranked by value/effort.** (1) The full case file + streaks: low
+2. **Launch Foodge+ features, ranked by value/effort.** *Decided: D166.* (1) The full case file + streaks: low
    effort, no art. (2) An extra plant-based pack as variants in existing families: low–medium, no
    new artwork. (3) One alternative judge + matching icon: medium–high — 2 artworks, 8 quips and 3
    templates × 2 languages, a persona, and the **first V2 migration**. **Recommendation: case file +
    plant-based pack + alternate icons at launch, the judge first in Phase 1.** The user's hypothesis
    (pack + judge + history) is viable if the artwork exists.
-3. **Packs vs the selection rules.** A pack can be **partial** (for example, only Balanced and
+3. **Packs vs the selection rules.** *Decided: D167.* A pack can be **partial** (for example, only Balanced and
    Light), because the invariant is tested over the base catalogue and over base + each pack, and the
    base stays complete alone. It joins the pool automatically (no toggle, D138). Recency and rotation
    run over the entitled pool — **but which count rotation is taken modulo is Q7, not settled
    here.** New *families* need artwork and a `DishFamily` case, so they are not
    the launch pack. **Recommendation: as written.**
-4. **Refund / revocation.** Derived entitlement locks features at the next update. Nothing is
+4. **Refund / revocation.** *Decided: D168.* Derived entitlement locks features at the next update. Nothing is
    deleted: history beyond 7 days is hidden, the stored judge selection is kept but renders as the
    standard judge, past pack dishes still display, future picks exclude the pack, the icon resets to
    the primary at launch, extra widgets show a "Foodge+" placeholder, and the seal is removed for
    revoked tips. **Recommendation: exactly this.**
-5. **Demonstration mode entitlement.** **Recommendation:** demonstration mode shows the Foodge+
+5. **Demonstration mode entitlement.** *Decided: D169.* **Recommendation:** demonstration mode shows the Foodge+
    features unlocked, as a showcase, with every purchase and tip UI hidden. It never touches StoreKit.
-6. **Lock Screen widget protection (Phase 1).** Under `CompleteUnlessOpen` widget content is
+6. **Lock Screen widget protection (Phase 1).** *Open.* Under `CompleteUnlessOpen` widget content is
    redacted while the phone is locked. The alternative is a weaker protection class on the snapshot
    file only, which holds a category and a dish name and no figures. **Decide before that unit;**
    no recommendation yet beyond "do not weaken it by default". The free Home Screen widget's
    snapshot is written `.completeUnlessOpen` and backup-excluded (WU-30-G), like the store.
-7. **Rotation modulus once packs exist** (raised by `arc-constitution-review`). D40 takes rotation
+7. **Rotation modulus once packs exist** *Decided: D170, option (b).* (raised by `arc-constitution-review`). D40 takes rotation
    modulo the **full catalogue count**, never the candidate count, so that an unrelated change
    never shifts everyone's pick. With packs, the "full catalogue" grows when a pack ships, and the
    entitled pool changes on a purchase or a refund. Options: (a) modulo the **base** catalogue

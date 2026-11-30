@@ -191,6 +191,12 @@ Status legend: ⬜ not started · 🟦 in progress · ✅ closed green · 🟥 b
 | D161 | **Entitlement is derived, never persisted.** It is read from `Transaction.currentEntitlements` and kept current by a `Transaction.updates` listener started once at launch, for the live session only. The store holds no "isPlus" flag. | A stored flag would be something to tamper with, something to migrate, and something a refund would have to clear by hand. A derived value has none of those: revocation applies itself at the next update, and demonstration and preview modes supply fixed values through the same protocol. |
 | D162 | **The pescatarian diet profile is removed.** `DietProfile` keeps three cases: omnivore, vegetarian, vegan. Every catalogue variant drops `.pescatarian`; the fish variants now serve omnivores only. A stored `pescatarian` is not migrated: `UserPreferences.dietProfile` already reads any unknown raw value as omnivore, so a person who chose it is now offered meat as well as fish. The `Pescatarian` catalogue key is stale. The WU-29-G walk item for *Pescetariana* at AX 5 no longer applies. | The owner had never heard the Spanish word, and a diet choice the person cannot read is worse than one fewer choice. Mapping existing pescatarians to vegetarian was offered as the safer reading, because it never adds meat; the owner chose omnivore, so that the fish dishes stay. This is the one place the app relaxes a stored diet, and it is recorded here so it is not mistaken for the "never relax the diet" rule failing. The fallback has no test: `dietProfileRawValue` is `private(set)`, so a test cannot plant the legacy value without a production seam. |
 | D164 | **Recency is read through a `CaseStore` protocol extension over `allCases()`.** `recentSelections()` returns one `RecentDishSelection` per saved day — the **latest revision's recommendation**, dated by its `evidence.evaluatedAt`. Earlier revisions of the same day and the runner-up shown by *See alternative* do not count. The 1…3-local-day window stays in `DishSelection`. **If the history cannot be read, the verdict is still delivered** with no recency (rotation only) and `TODAY recency=unreadable` is logged. A **cancelled** read is not an unreadable one: it returns to gathering and records nothing, as a cancelled evidence read does. | Decided with the owner on 30 Nov 2026. A new protocol requirement would touch seven conformers, four of them test fixtures, to save a fetch over one person's history. The latest revision is the verdict the day ended on; counting every re-run or the runner-up would avoid dishes the person may never have eaten. Recency is a soft preference: failing a verdict because it could not be applied would block dinner over a tie-break. |
+| D165 | **A tip never changes the verdict or the dish (Q1).** The tip jar's reward gains a cosmetic **"bribe accepted" stamp** drawn on the real verdict of the tip's local day, next to D157's judge reaction and "Court benefactor" seal. The category, the dish, the evidence and the reasoning stay exactly what the rule produced. The stamp copy follows D118/D119 and passes `NarrationValidator`. | Decided with the owner on 30 Nov 2026. A paid verdict would be pay-to-pick-food: it breaks D138 and the transparency promise, and the evidence screen would show a verdict that the dish contradicts. A stamp keeps the joke and leaves the rule alone. |
+| D166 | **Foodge+ at launch is the full case file with streaks, one plant-based pack, and alternate app icons (Q2).** The alternative judge moves to Phase 1 (WU-31), so launch carries **no V2 schema migration**; the icons ship without a matching judge. | Decided with the owner on 30 Nov 2026. Ranked by value over effort: the case file needs no art, the pack adds variants inside existing families with no new artwork, and icons are assets plus a documented UIKit call. The judge costs 2 artworks, 8 quips and 3 templates in two languages, a persona and the first real migration on TestFlight stores — the riskiest item, so it is not on the launch path. |
+| D167 | **A pack may be partial, and it joins the pool automatically (Q3).** A pack may cover only some categories. `everyCategoryOffersEveryDietProfile` must hold for the base catalogue alone **and** for base + each pack. There is no per-pack toggle (D138, D156). Recency and rotation run over the entitled pool; the rotation modulus is D170. New *families* are not launch packs (they need artwork and a `DishFamily` case). | Decided with the owner on 30 Nov 2026. Testing base alone and base + each pack keeps every diet served whether or not the person owns anything, so a partial pack cannot strand a diet. A toggle would be the person choosing the meal. |
+| D168 | **A refund or revocation locks features and deletes nothing (Q4).** At the next entitlement update: history beyond 7 days hides (D155); past pack dishes still display; future picks exclude the pack; the icon resets to the primary at the next launch; extra widgets show a "Foodge+" placeholder; revoked tips lose the seal and the stamp. When the judge ships (D166), its stored selection is kept and renders as the standard judge. | Decided with the owner on 30 Nov 2026. Entitlement is derived (D161), so locking is a read-time decision; deleting would destroy the person's own history over a payment event, and buying again must restore everything. |
+| D169 | **Demonstration mode shows Foodge+ unlocked and never touches StoreKit (Q5).** `DemonstrationEntitlements` reports every Foodge+ feature owned and no tips; every purchase, Restore and tip UI is hidden. | Decided with the owner on 30 Nov 2026. Demonstration mode is a showcase (and what App Review may see), so it shows the paid features; hiding purchase UI there keeps an in-memory session from starting a real transaction. |
+| D170 | **Rotation is taken modulo the full catalogue including every pack, owned or not (Q7, option b).** D40's rule holds with "full catalogue" read as base + all shipped packs. A purchase or a refund never moves the pick; shipping a pack shifts the rotation once, at release. | Decided with the owner on 30 Nov 2026. Option (a), the base count only, would give a pack dish at catalogue index `i ≥ N` the same rotation slot as base dish `i − N` in `DishSelection.rotatedIndex`, so ranks would tie and need a new tie-break rule; option (c), the entitled-pool count, would move tonight's pick on every purchase and refund, the exact jump D40 exists to prevent. A release-time shift is rare and explainable. |
 
 ---
 
@@ -3316,7 +3322,8 @@ The monetization strategy was decided on 22 Oct 2026 and planned on 23 Oct 2026 
 non-consumable, a tip jar, raw StoreKit 2, and widgets and App Intents on the roadmap. **The judgement
 call everything follows from: monetization may never reach the rule or the dish.** Entitlement is
 derived (D161), and a pack widens the pool, never the person's choice (D138, D156). Open questions
-Q1–Q7 in the plan are **not decided**; units marked *(depends on Q…)* wait for the user's answer.
+Q1–Q5 and Q7 were decided on 30 Nov 2026 as D165–D170; **Q6 (Lock Screen widget protection) stays
+open** until its Phase 1 unit.
 
 Every unit below closes with the `foodge-verify` skill — a zero-warning build (`GetBuildLog` at
 `severity: "warning"` → `totalFound: 0`) and a green suite with real counts — plus its audit agents.
@@ -3362,7 +3369,7 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
 
 ### WU-30-A ⬜ StoreKit 2 foundation (no UI)
 
-**D153, D154, D157, D161.**
+**D153, D154, D157, D161, D169.**
 
 - **Objective / scope:** product IDs `com.arclabs.foodge.plus`, `com.arclabs.foodge.tip.small`,
   `.tip.medium`, `.tip.large`; a `Foodge.storekit` configuration on the scheme. Domain (Foundation
@@ -3379,7 +3386,7 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
   `swift-concurrency-strict`, `apple-app-security`, `swift-testing-doctrine`, `axiom:axiom-storekit-ref`.
 - **Acceptance:** a revoked transaction → feature absent; an unverified transaction → ignored; tip
   history excludes revoked tips; the listener finishes the transactions it handles; demonstration mode
-  never calls StoreKit. These are tested against a fake transaction source behind a seam in
+  never calls StoreKit and `DemonstrationEntitlements` reports every Foodge+ feature owned with no tips (D169). These are tested against a fake transaction source behind a seam in
   `StoreKitEntitlementService`, so they have an oracle whatever the `SKTestSession` spike finds;
   `SKTestSession` adds an end-to-end check only if the spike shows it works. The Info.plist key is present in the **built** `Foodge.app/Info.plist` (D26).
 - **Tests / verifier:** `arc-test-engineer` first; `foodge-verify`; `arc-audit-concurrency`;
@@ -3407,16 +3414,17 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
 
 ### WU-30-C ⬜ Tip jar and the cosmetic reward
 
-**D157.**
+**D157, D165.**
 
 - **Objective / scope:** a card after *Evidence details* on `VerdictView`, shown only with a saved
   revision and outside demonstration mode; three compact `ProductView`s; a judge reaction quip that
   passes `NarrationValidator`; a "Court benefactor" seal on the History row and case of the tip's local
-  day. **The verdict and the dish never change.**
-- **Inputs / docs:** D118, D119, D157; plan Q1.
+  day; a cosmetic "bribe accepted" stamp on that day's real verdict (D165). **The verdict and the dish
+  never change.**
+- **Inputs / docs:** D118, D119, D157, D165.
 - **Acceptance:** no guilt copy (a `NarrationValidator` test over every new line, both languages; the
   validator bans digits, so tip prices come only from `ProductView`, never from our copy); the seal
-  disappears for a revoked tip; the jar is absent in demonstration mode.
+  and the stamp disappear for a revoked tip (D168); the jar is absent in demonstration mode.
 - **Tests / verifier:** as WU-30-B.
 - **Evidence:**
 - **Next:** WU-30-D.
@@ -3438,37 +3446,39 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
 - **Evidence:**
 - **Next:** WU-30-E / WU-30-F.
 
-### WU-30-E ⬜ Alternative judge and matching icon *(shape depends on Q2)*
+### WU-30-E ⬜ Alternate app icons
 
-**D156.**
+**D156, D166, D168.** The alternative judge, its `JudgeSkin` and `FoodgeSchemaV2` moved to Phase 1
+(WU-31) under D166; the original scope is kept in the WU-31 row.
 
-- **Objective / scope:** `JudgeSkin` parameterising quips, templates, the prompt persona and 2
-  artworks; **`FoodgeSchemaV2`** adds `selectedJudgeRawValue: String?` — a lightweight added optional,
-  and the first real migration (TestFlight testers hold V1 stores, so D10/D140 no longer apply); a
-  matching alternate icon (`setAlternateIconName`, a documented UIKit exception; build settings through
-  `UpdateTargetBuildSetting`, verified on the built app, D26).
-- **Inputs / docs:** skills `swiftdata-architecture`, `foundation-models`; D118/D119; plan Q2, Q4.
-- **Acceptance:** a V1 → V2 migration test on a V1 store fixture; every skin line passes the validator
-  in both languages; a revoked entitlement renders the standard judge at read time and keeps the stored
-  selection.
-- **Tests / verifier:** `foodge-verify`; SwiftData review (`axiom:swiftdata-auditor`); `arc-audit-hig`;
-  `arc-audit-accessibility`; `arc-constitution-review`.
+- **Objective / scope:** Foodge+ alternate app icons through `setAlternateIconName` (a documented UIKit
+  exception); build settings `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS` and
+  `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` through `UpdateTargetBuildSetting`, verified on the
+  built app (D26); where the icon is chosen is settled with the owner before code. **No schema change** — the chosen icon is
+  the system's state, read back through `alternateIconName`. Icon artwork is the owner's input.
+- **Inputs / docs:** D156, D166, D168; skills `swiftui-doctrine`, `ios-accessibility-wcag`.
+- **Acceptance:** after a revocation the icon resets to the primary at the next launch (D168); in
+  demonstration mode the icons show unlocked and no purchase path appears (D169); the
+  alternate icon names are present in the **built** `Foodge.app/Info.plist`.
+- **Tests / verifier:** `foodge-verify`; `arc-verify-ui`; `arc-audit-hig`; `arc-audit-accessibility`;
+  `arc-constitution-review`.
 - **Evidence:**
-- **Next:** WU-30-G.
+- **Next:** WU-30-F.
 
-### WU-30-F ⬜ First catalogue pack *(shape depends on Q2, Q3)*
+### WU-30-F ⬜ First catalogue pack — plant-based
 
-**D156.**
+**D156, D166, D167, D168, D170.**
 
-- **Objective / scope:** pack variants inside existing families first (no new artwork); a
+- **Objective / scope:** one plant-based pack of variants inside existing families (no new artwork); it
+  may be partial (D167); a
   `DishCatalogue.version` bump; the entitled pool for selection, the full catalogue for name lookup.
   No per-pack toggle.
 - **Inputs / docs:** D139, D156; `memory/decisions/the-catalogue-is-a-domain-constant-not-a-seam.md`;
-  plan Q3, Q7.
+  D167, D170.
 - **Acceptance:** `everyCategoryOffersEveryDietProfile` holds for the base catalogue alone **and** for
-  base + each pack; a past pack dish still renders after a refund; the rotation modulus follows the
-  decision taken on Q7 (a new D-number, **before this unit starts**), pinned by a test that compares
-  the pick for a fixed date before and after a purchase and a refund.
+  base + each pack; a past pack dish still renders after a refund; the rotation modulus is the full
+  catalogue including every pack, owned or not (D170), pinned by a test that compares the pick for a
+  fixed date before and after a purchase and a refund.
 - **Tests / verifier:** `foodge-verify`; `arc-constitution-review`.
 - **Evidence:**
 - **Next:** WU-30-G.
@@ -3528,7 +3538,7 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
 
 | Phase | Unit | Deliverable | Exit condition |
 |---|---|---|---|
-| 1 (weeks 1–4) | WU-31 | `requestReview` after the 3rd verdict; the owner's launch activities (restated here when taken); monthly/yearly summary; the first alternative judge if not in launch | ⬜ |
+| 1 (weeks 1–4) | WU-31 | `requestReview` after the 3rd verdict; the owner's launch activities (restated here when taken); monthly/yearly summary; the first alternative judge (D166): `JudgeSkin` over quips, templates, the prompt persona and 2 artworks, `FoodgeSchemaV2` adding `selectedJudgeRawValue: String?` with a V1 → V2 migration test, a matching icon; a revoked entitlement renders the standard judge and keeps the selection (D168) | ⬜ |
 | 1 | WU-3x | Foodge+ Lock Screen widgets (needs Q6), extra widget families, Watch complication, Live Activity (low priority) | ⬜ |
 | 2 (days 30–90) | — | Measure against D159's thresholds from App Store Connect Analytics and sales reports only | ⬜ |
 | 3 (day 90) | — | The decision: one of the three outcome branches (D159); "Foodge Chef" reconsidered only as an extra tier (D153) | ⬜ |
