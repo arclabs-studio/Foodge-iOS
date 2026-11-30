@@ -190,6 +190,7 @@ Status legend: ⬜ not started · 🟦 in progress · ✅ closed green · 🟥 b
 | D160 | **Defect: recency was never wired.** `TodayViewModel.finish` (`Presentation/Features/Today/TodayViewModel.swift:391`) builds `DishSelectionRequest` without `recentSelections`, which defaults to `[]`. D139's third key ("avoid the last three days") is therefore dead in the shipped app; only `DishSelectionTests` exercise it. It is fixed in WU-30-0, before any pack changes the pool. | CLAUDE.md, the plan banner and D139 all describe the rule as live. The domain function was tested and correct, but no test asked whether the caller passed the history in. A pack that widens the pool would make the missing key easier to notice and harder to attribute, so the fix goes first. |
 | D161 | **Entitlement is derived, never persisted.** It is read from `Transaction.currentEntitlements` and kept current by a `Transaction.updates` listener started once at launch, for the live session only. The store holds no "isPlus" flag. | A stored flag would be something to tamper with, something to migrate, and something a refund would have to clear by hand. A derived value has none of those: revocation applies itself at the next update, and demonstration and preview modes supply fixed values through the same protocol. |
 | D162 | **The pescatarian diet profile is removed.** `DietProfile` keeps three cases: omnivore, vegetarian, vegan. Every catalogue variant drops `.pescatarian`; the fish variants now serve omnivores only. A stored `pescatarian` is not migrated: `UserPreferences.dietProfile` already reads any unknown raw value as omnivore, so a person who chose it is now offered meat as well as fish. The `Pescatarian` catalogue key is stale. The WU-29-G walk item for *Pescetariana* at AX 5 no longer applies. | The owner had never heard the Spanish word, and a diet choice the person cannot read is worse than one fewer choice. Mapping existing pescatarians to vegetarian was offered as the safer reading, because it never adds meat; the owner chose omnivore, so that the fish dishes stay. This is the one place the app relaxes a stored diet, and it is recorded here so it is not mistaken for the "never relax the diet" rule failing. The fallback has no test: `dietProfileRawValue` is `private(set)`, so a test cannot plant the legacy value without a production seam. |
+| D164 | **Recency is read through a `CaseStore` protocol extension over `allCases()`.** `recentSelections()` returns one `RecentDishSelection` per saved day — the **latest revision's recommendation**, dated by its `evidence.evaluatedAt`. Earlier revisions of the same day and the runner-up shown by *See alternative* do not count. The 1…3-local-day window stays in `DishSelection`. **If the history cannot be read, the verdict is still delivered** with no recency (rotation only) and `TODAY recency=unreadable` is logged. A **cancelled** read is not an unreadable one: it returns to gathering and records nothing, as a cancelled evidence read does. | Decided with the owner on 30 Nov 2026. A new protocol requirement would touch seven conformers, four of them test fixtures, to save a fetch over one person's history. The latest revision is the verdict the day ended on; counting every re-run or the runner-up would avoid dishes the person may never have eaten. Recency is a soft preference: failing a verdict because it could not be applied would block dinner over a tie-break. |
 
 ---
 
@@ -3325,9 +3326,9 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
 
 **Order:** WU-30-I (admin — start now, in parallel) → 0 → A → B → C → D → E / F → G → H.
 
-### WU-30-0 ⬜ Recency wiring
+### WU-30-0 ✅ Recency wiring
 
-**D160.**
+**D160, D164.**
 
 - **Objective / scope:** `CaseStore` exposes the dish picks of the last 3 local days, and
   `TodayViewModel.finish` passes them to `DishSelectionRequest` as `recentSelections`. **No catalogue
@@ -3340,7 +3341,23 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
   profile. The 3-day window is computed in local calendar days (DST-safe). Demonstration mode behaves
   the same against its in-memory store.
 - **Tests / verifier:** `arc-test-engineer` first; `foodge-verify`; `arc-constitution-review`.
-- **Evidence:**
+- **Evidence (30 Nov 2026, iPhone 17 Pro (27.0), Xcode MCP):** build-for-testing succeeded;
+  `GetBuildLog` at `severity: "warning"` → `totalFound: 0`; `RunAllTests` **435 / 435 passed**
+  (434 before the review fixes). Ten new tests: three in `TodayViewModelTests`
+  (`yesterdaysDishIsNotRepicked`, `anUnreadableHistoryStillDeliversTheVerdict`,
+  `aCancelledHistoryReadRecordsNothing`), two in `CaseStoreTests` (in-memory `PersistenceActor`),
+  four in the new `CaseStoreRecentSelectionsTests`, and `windowIsLocalCalendarDaysAcrossDaylightSaving`
+  in `DishSelectionTests` (a characterisation of existing code: `DishSelection` is unchanged by this unit, but no run
+  before the change was recorded).
+  **Mutation checks, each reverted:** passing `[]` instead of the history failed
+  `yesterdaysDishIsNotRepicked` (re-picked `dish.riceBowls.chicken`); removing the
+  `CancellationError` catch failed `aCancelledHistoryReadRecordsNothing` (reached `verdict`);
+  dating picks by `createdAt` failed `olderHistoryIsReturnedUnfiltered`.
+  `arc-constitution-review`: 0 blockers; 1 major (cancellation swallowed into the degrade path)
+  and 3 minor (a test comment and a conformer count that overstated, `evaluatedAt` unpinned, a
+  defensive test unlabelled) — all fixed. **Not tested:** demonstration mode is covered by
+  construction only (`DemonstrationSessionFactory` uses the same `PersistenceActor`), and the
+  `TODAY recency=unreadable` log line is not asserted.
 - **Next:** WU-30-A.
 
 ### WU-30-A ⬜ StoreKit 2 foundation (no UI)

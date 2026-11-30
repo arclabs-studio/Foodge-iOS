@@ -31,12 +31,19 @@ struct TodayViewModelTests {
         preferencesDraft: PreferencesDraft = PreferencesDraft(),
         seededCase: SavedCase? = nil,
         recordFailure: (any Error)? = nil,
+        history: [SavedCase] = [],
+        historyFailure: (any Error)? = nil,
         clock: FixedClock = SyntheticScenarios.clock
     ) -> SUT {
         let evidence = evidenceFailure.map(TodayFixtureEvidenceProvider.init(failure:))
             ?? TodayFixtureEvidenceProvider(snapshot: snapshot)
         let preferences = TodayFixturePreferencesStore(draft: preferencesDraft)
-        let caseStore = TodayFixtureCaseStore(seeded: seededCase, recordFailure: recordFailure)
+        let caseStore = TodayFixtureCaseStore(
+            seeded: seededCase,
+            recordFailure: recordFailure,
+            history: history,
+            historyFailure: historyFailure
+        )
 
         return SUT(
             viewModel: TodayViewModel(
@@ -77,6 +84,100 @@ struct TodayViewModelTests {
             ),
             narrationText: nil
         )
+    }
+
+    /// One earlier day's saved case, as the history read would return it: a single revision that
+    /// recommended `outcome`, evaluated at `date`.
+    private func makeHistoryDay(recommending outcome: PersistedDishOutcome, on date: Date) -> SavedCase {
+        let evidence = EvidenceSnapshot(
+            evaluatedAt: date,
+            timeZoneIdentifier: SyntheticScenarios.calendar.timeZone.identifier,
+            today: .empty,
+            availability: .readable(missing: [])
+        )
+        let revision = SavedRevision(
+            id: UUID(),
+            sequence: 0,
+            createdAt: date,
+            decision: VerdictDecision(
+                category: .balanced,
+                basis: .provisional,
+                reasonCodes: [.checkInSkipped],
+                isProvisional: true,
+                ruleVersion: CheatMealAllowanceRule.ruleVersion
+            ),
+            evidence: evidence,
+            catalogueVersion: DishCatalogue.version,
+            dishOutcome: outcome,
+            narrationText: nil
+        )
+        return SavedCase(localDayKey: "history-\(date.timeIntervalSinceReferenceDate)", revisions: [revision])
+    }
+
+    // MARK: - Recency (D139, D160, D164)
+
+    @Test("Yesterday's dish is not picked again when the category offers another")
+    func yesterdaysDishIsNotRepicked() async throws {
+        // Given the dish rotation alone picks for today. The oracle is the app's own answer with
+        // an empty history, so no catalogue order has to be predicted here
+        let baselineSUT = makeSUT()
+        await baselineSUT.viewModel.requestVerdict()
+        let baseline = try #require(await baselineSUT.caseStore.recordedDrafts.first)
+
+        // And yesterday's saved case recommended exactly that dish
+        let yesterday = try #require(
+            SyntheticScenarios.calendar.date(byAdding: .day, value: -1, to: SyntheticScenarios.clock.now)
+        )
+        let sut = makeSUT(history: [makeHistoryDay(recommending: baseline.dishOutcome, on: yesterday)])
+
+        // When today's verdict is requested
+        await sut.viewModel.requestVerdict()
+
+        // Then the same category is ruled, but the dish differs. Dropping `recentSelections` from
+        // the request reproduces the baseline pick and fails the last line
+        let recorded = try #require(await sut.caseStore.recordedDrafts.first)
+        #expect(recorded.decision.category == baseline.decision.category)
+        #expect(recorded.dishOutcome.variantID != baseline.dishOutcome.variantID)
+    }
+
+    @Test("A history that cannot be read still delivers the verdict, by rotation alone")
+    func anUnreadableHistoryStillDeliversTheVerdict() async throws {
+        // Given the rotation-only pick, and a store whose history read throws
+        let baselineSUT = makeSUT()
+        await baselineSUT.viewModel.requestVerdict()
+        let baseline = try #require(await baselineSUT.caseStore.recordedDrafts.first)
+        let sut = makeSUT(historyFailure: FixtureFailure("history unreadable"))
+
+        // When a verdict is requested
+        await sut.viewModel.requestVerdict()
+
+        // Then it still reaches the verdict stage with exactly one recorded revision, naming the
+        // dish rotation alone would. Letting the throw escape `finish` fails the stage and the
+        // count; substituting any other fallback fails the dish
+        guard case .verdict = sut.viewModel.stage else {
+            Issue.record("Expected .verdict, got \(sut.viewModel.stage.logLabel)")
+            return
+        }
+        #expect(await sut.caseStore.recordedDrafts.count == 1)
+        let recorded = try #require(await sut.caseStore.recordedDrafts.first)
+        #expect(recorded.dishOutcome.variantID == baseline.dishOutcome.variantID)
+    }
+
+    @Test("A request cancelled while reading history records nothing")
+    func aCancelledHistoryReadRecordsNothing() async {
+        // Given a store whose history read is cancelled
+        let sut = makeSUT(historyFailure: CancellationError())
+
+        // When a verdict is requested
+        await sut.viewModel.requestVerdict()
+
+        // Then it returns to gathering with nothing recorded. Treating the cancellation as an
+        // unreadable history would record a rotation-only verdict the user abandoned
+        guard case .gathering = sut.viewModel.stage else {
+            Issue.record("Expected .gathering, got \(sut.viewModel.stage.logLabel)")
+            return
+        }
+        #expect(await sut.caseStore.recordedDrafts.isEmpty)
     }
 
     // MARK: - Reopening
@@ -488,11 +589,20 @@ private actor TodayFixturePreferencesStore: PreferencesStore {
 private actor TodayFixtureCaseStore: CaseStore {
     private let seeded: SavedCase?
     private var recordFailure: (any Error)?
+    private let history: [SavedCase]
+    private let historyFailure: (any Error)?
     private(set) var recordedDrafts: [NewRevisionDraft] = []
 
-    init(seeded: SavedCase?, recordFailure: (any Error)?) {
+    init(
+        seeded: SavedCase?,
+        recordFailure: (any Error)?,
+        history: [SavedCase] = [],
+        historyFailure: (any Error)? = nil
+    ) {
         self.seeded = seeded
         self.recordFailure = recordFailure
+        self.history = history
+        self.historyFailure = historyFailure
     }
 
     /// Lets a scripted failure be cleared, so a retry can be exercised.
@@ -528,8 +638,12 @@ private actor TodayFixtureCaseStore: CaseStore {
         throw FoodgeError.revisionNotFound
     }
 
+    /// The scripted history `recentSelections()` reads through, or a scripted failure for it.
+    /// Never includes `recordedDrafts` — a verdict recorded in this run is not yesterday's.
     func allCases() async throws -> [SavedCase] {
-        // Not exercised this suite — see `HistoryViewModelTests`.
-        []
+        if let historyFailure {
+            throw historyFailure
+        }
+        return history
     }
 }

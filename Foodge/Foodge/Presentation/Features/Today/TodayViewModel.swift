@@ -386,11 +386,26 @@ final class TodayViewModel {
     private func finish(decision: VerdictDecision, snapshot: EvidenceSnapshot) async {
         let draft = pendingDraft ?? PreferencesDraft()
 
+        // Recency is a tie-break, not a precondition: an unreadable history still gets a
+        // verdict, picked by rotation alone (D164).
+        let recentSelections: [RecentDishSelection]
+        do {
+            recentSelections = try await caseStore.recentSelections()
+        } catch is CancellationError {
+            // A cancelled request records nothing — the same path a cancelled evidence read takes.
+            transition(to: .gathering)
+            return
+        } catch {
+            TodayLog.logger.error("TODAY recency=unreadable")
+            recentSelections = []
+        }
+
         let selection = DishSelection.select(
             from: DishCatalogue.entries,
             request: DishSelectionRequest(
                 category: decision.category,
-                constraints: draft.constraints
+                constraints: draft.constraints,
+                recentSelections: recentSelections
             ),
             on: clock.now,
             calendar: clock.calendar

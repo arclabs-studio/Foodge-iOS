@@ -216,6 +216,36 @@ struct DishSelectionTests {
         #expect(withHistory.id == withoutHistory.id)
     }
 
+    @Test("The three-day window counts local days across the spring-forward change")
+    func windowIsLocalCalendarDaysAcrossDaylightSaving() {
+        // Given a morning on 1 April, with 29 March (23 hours long) inside the span, and two
+        // bowls so that rotation cannot be what decides the outcome
+        let today = TestCalendar.date(2026, 4, 1, 6, 0)
+        let threeDaysAgo = TestCalendar.date(2026, 3, 29, 8, 0)
+        // 22:00 on 28 March is four local days back, but only 79 elapsed hours — 3.29 days of
+        // 24 h — because the span lost an hour
+        let fourDaysAgo = TestCalendar.date(2026, 3, 28, 22, 0)
+        let field = [Mini.bowlA, Mini.bowlB]
+        let noHistory = select(entries: field, on: today)?.recommendation.id
+
+        func pick(afterBowl bowl: CatalogueEntry, shownAt date: Date) -> String? {
+            select(
+                entries: field,
+                recentSelections: [RecentDishSelection(variantID: bowl.id, family: .riceBowls, date: date)],
+                on: today
+            )?.recommendation.id
+        }
+
+        // When each bowl in turn was shown at those two moments
+        // Then three local days back is still avoided, in both directions...
+        #expect(pick(afterBowl: Mini.bowlA, shownAt: threeDaysAgo) == Mini.bowlB.id)
+        #expect(pick(afterBowl: Mini.bowlB, shownAt: threeDaysAgo) == Mini.bowlA.id)
+        // ...and four local days back changes nothing. A window measured in elapsed 24 h blocks
+        // reads 3.29 days, keeps the pick in the window, and breaks the agreement with no history
+        #expect(pick(afterBowl: Mini.bowlA, shownAt: fourDaysAgo) == noHistory)
+        #expect(pick(afterBowl: Mini.bowlB, shownAt: fourDaysAgo) == noHistory)
+    }
+
     // MARK: - The alternative
 
     @Test("The alternative prefers a different family over a different variant")
