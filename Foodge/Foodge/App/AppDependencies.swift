@@ -21,6 +21,7 @@ struct AppDependencies: Sendable {
     let narrator: any VerdictNarrator
     let reminders: any ReminderService
     let localData: any LocalDataErasing
+    let entitlements: any EntitlementProviding
 
     init(
         authorization: any HealthAuthorizing,
@@ -30,7 +31,8 @@ struct AppDependencies: Sendable {
         clock: any EvaluationClock,
         narrator: any VerdictNarrator,
         reminders: any ReminderService,
-        localData: any LocalDataErasing
+        localData: any LocalDataErasing,
+        entitlements: any EntitlementProviding
     ) {
         self.authorization = authorization
         self.evidence = evidence
@@ -40,6 +42,7 @@ struct AppDependencies: Sendable {
         self.narrator = narrator
         self.reminders = reminders
         self.localData = localData
+        self.entitlements = entitlements
     }
 
     /// Builds the onboarding view model from these dependencies.
@@ -86,12 +89,15 @@ struct AppDependencies: Sendable {
         )
     }
 
-    /// The real thing: HealthKit, the on-disk store, and the device's own clock.
+    /// The real thing: HealthKit, the on-disk store, the device's own clock and StoreKit.
     ///
     /// `store`, `caseStore` and `localData` share one `PersistenceActor` over the container — it
     /// already conforms to all three protocols, and separate actors over the same
     /// `ModelContainer` would race needlessly.
-    init(container: ModelContainer) {
+    ///
+    /// `entitlements` is passed in rather than built here because `AppLaunch` owns it: the
+    /// listener it starts must outlive any one session and start exactly once (D161).
+    init(container: ModelContainer, entitlements: any EntitlementProviding) {
         let persistence = PersistenceActor(modelContainer: container)
         self.init(
             authorization: HealthAuthorizationService(),
@@ -101,7 +107,8 @@ struct AppDependencies: Sendable {
             clock: SystemClock(),
             narrator: Self.liveNarrator(),
             reminders: LocalReminderService(centre: UserNotificationCentre()),
-            localData: persistence
+            localData: persistence,
+            entitlements: entitlements
         )
     }
 

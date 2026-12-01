@@ -19,11 +19,26 @@
 /* Begin PBXFileReference section */
 		C03CF243305DEB2000ED5F02 /* Foodge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Foodge.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C03CF250305DEB2200ED5F02 /* FoodgeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FoodgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C059AE0330BF5BE400A5132D /* Foodge.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; name = Foodge.storekit; path = Foodge/Foodge.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C02BD95530BF5E50004AAB65 /* Exceptions for "Foodge" folder in "Foodge" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Foodge.storekit,
+				Info.plist,
+			);
+			target = C03CF242305DEB2000ED5F02 /* Foodge */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		C03CF245305DEB2000ED5F02 /* Foodge */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C02BD95530BF5E50004AAB65 /* Exceptions for "Foodge" folder in "Foodge" target */,
+			);
 			path = Foodge;
 			sourceTree = "<group>";
 		};
@@ -51,6 +66,7 @@
 		C03CF23A305DEB2000ED5F02 = {
 			isa = PBXGroup;
 			children = (
+				C059AE0330BF5BE400A5132D /* Foodge.storekit */,
 				C03CF245305DEB2000ED5F02 /* Foodge */,
 				C03CF253305DEB2200ED5F02 /* FoodgeTests */,
 				C03CF244305DEB2000ED5F02 /* Products */,
@@ -313,6 +329,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Foodge/Info.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Foodge reads your activity, sleep and dietary energy from Health so it can judge tonight's dinner from real evidence. It only reads; it never writes to Health.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Foodge never writes to Health. It only reads your activity, sleep and dietary energy to judge tonight's dinner.";
@@ -363,6 +380,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Foodge/Info.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Foodge reads your activity, sleep and dietary energy from Health so it can judge tonight's dinner from real evidence. It only reads; it never writes to Health.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Foodge never writes to Health. It only reads your activity, sleep and dietary energy to judge tonight's dinner.";

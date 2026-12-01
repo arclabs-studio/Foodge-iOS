@@ -1,0 +1,25 @@
+//
+//  Entitlements.swift
+//  Foodge
+//
+//  Created by ARC Labs Studio on 01/12/2026.
+//
+
+import Foundation
+
+/// What the person owns right now.
+///
+/// Always derived from the App Store's own records, never stored (D161), so a refund applies
+/// itself at the next update and there is no stored flag to migrate or tamper with.
+struct Entitlements: Equatable, Sendable {
+    let features: Set<FoodgeFeature>
+    /// Tips that still stand, oldest first.
+    let tips: [TipRecord]
+
+    /// Nothing bought, or everything refunded.
+    static let free = Entitlements(features: [], tips: [])
+
+    func owns(_ feature: FoodgeFeature) -> Bool {
+        features.contains(feature)
+    }
+}

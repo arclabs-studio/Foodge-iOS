@@ -29,7 +29,7 @@ facts, and the open questions. It was written as documentation only: no Swift, n
 | D154 | Raw StoreKit 2, Apple frameworks only. No RevenueCat, no ARCPurchasing. |
 | D155 | The free tier is complete: verdict, dish, evidence, 7-day history, standard judge, flourish, one small widget, the "What's for dinner?" intent. **History beyond 7 days hides, never deletes.** |
 | D156 | Foodge+ unlocks packs, alternative judges and icons, the full case file, extra and Lock Screen widgets, a Watch complication and a Live Activity. **A pack joins the pool automatically; no per-pack toggle.** |
-| D157 | Tip jar "bribe the judge": three consumables (0.99 / 2.99 / 4.99 €), cosmetic reward only, derived from `Transaction.all` with `SKIncludeConsumableInAppPurchaseHistory`. |
+| D157 | Tip jar "bribe the judge": three consumables (0.99 / 2.99 / 4.99 €, **amended to 0.99 / 1.99 / 2.99 € by D172**), cosmetic reward only, derived from `Transaction.all` with `SKIncludeConsumableInAppPurchaseHistory`. |
 | D158 | Widgets, App Intents, Siri and Shortcuts in scope. **The widget reads an App Group snapshot file, never the store.** No Health figures in it. |
 | D159 | Phases 0–3 and the 90-day gate, measured with App Store Connect Analytics and sales reports only. |
 | D160 | Defect: "avoid the last three days" was never wired into `TodayViewModel.finish`. Fixed first, in WU-30-0. |
@@ -112,7 +112,7 @@ of several sources together, labelled as such.
 - **Data:** `actor StoreKitEntitlementService` maps verified transactions to `Entitlements`, owns the
   `Transaction.updates` listener task, finishes transactions, and implements Restore with
   `AppStore.sync()`. Other implementations: `DemonstrationEntitlements` (fixed per scenario,
-  purchases off), `PreviewEntitlements`, and the test `FixtureEntitlements` (an actor, D11).
+  purchases off — *superseded by D169: every feature owned, no tips*), `PreviewEntitlements`, and the test `FixtureEntitlements` (an actor, D11) — *not built in WU-30-A: `FixtureTransactionSource` under the real service covered every test*.
 - **Composition root:** `AppDependencies` gains `entitlements`. `AppLaunch` starts the listener
   once, for the live session only.
 - **Presentation:** `ProductView` / `StoreView` import StoreKit in Presentation only; view models

@@ -84,7 +84,8 @@
                 clock: dependencies.clock,
                 narrator: dependencies.narrator,
                 reminders: dependencies.reminders,
-                localData: dependencies.localData
+                localData: dependencies.localData,
+                entitlements: dependencies.entitlements
             )
         }
 
@@ -104,7 +105,8 @@
                 clock: base.clock,
                 narrator: base.narrator,
                 reminders: base.reminders,
-                localData: base.localData
+                localData: base.localData,
+                entitlements: base.entitlements
             )
         }
 
@@ -133,7 +135,8 @@
                 clock: SyntheticScenarios.clock,
                 narrator: PreviewNarrator(),
                 reminders: PreviewReminders(failure: reminderFailure),
-                localData: PreviewLocalData(failure: storeFailure)
+                localData: PreviewLocalData(failure: storeFailure),
+                entitlements: PreviewEntitlements()
             )
         }
     }
@@ -201,6 +204,20 @@
         }
 
         func cancel() async {}
+    }
+
+    /// The free tier, unchanging, with nothing to restore. Previews never reach StoreKit; the
+    /// Foodge+ states get their own dependency sets when the screens that show them land (WU-30-B).
+    private struct PreviewEntitlements: EntitlementProviding {
+        func current() async -> Entitlements {
+            .free
+        }
+
+        func updates() async -> AsyncStream<Entitlements> {
+            AsyncStream { $0.finish() }
+        }
+
+        func restore() async throws {}
     }
 
     /// Reports deletion as done, or refuses it, without a store to empty.

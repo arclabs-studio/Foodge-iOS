@@ -1,0 +1,138 @@
+//
+//  StoreKitEntitlementService.swift
+//  Foodge
+//
+//  Created by ARC Labs Studio on 01/12/2026.
+//
+
+import Foundation
+
+/// Derives what the person owns from the App Store's records, and keeps it current.
+///
+/// Nothing is stored (D161): every answer is read fresh from the ``TransactionSource``, so a
+/// refund takes effect at the next update with no flag to clear (D168).
+///
+/// The listener is started once, by `AppLaunch`, and runs for the life of the process. A
+/// demonstration session never builds this type, so nothing a demonstration does can reach
+/// StoreKit (D169); the live listener keeps running underneath it.
+actor StoreKitEntitlementService: EntitlementProviding {
+    private let source: any TransactionSource
+    private let calendar: Calendar
+
+    private var listener: Task<Void, Never>?
+    private var subscribers: [UUID: AsyncStream<Entitlements>.Continuation] = [:]
+
+    /// Bumped by every broadcast. Deriving suspends on the source, so two broadcasts can overlap —
+    /// a transaction update and a Restore, say — and the one that read first could otherwise
+    /// resume last and leave subscribers on the older value: after a refund, a stale "owns
+    /// Foodge+" (D168).
+    private var broadcastGeneration = 0
+
+    init(source: any TransactionSource, calendar: Calendar) {
+        self.source = source
+        self.calendar = calendar
+    }
+
+    func current() async -> Entitlements {
+        let owned = await source.currentEntitlements()
+        let history = await source.consumableHistory()
+        return Self.derive(owned: owned, history: history, calendar: calendar)
+    }
+
+    /// Buffers only the newest value: entitlement is state, and a slow subscriber should catch up
+    /// to what is owned now rather than replay what was owned before.
+    func updates() -> AsyncStream<Entitlements> {
+        let (stream, continuation) = AsyncStream.makeStream(
+            of: Entitlements.self,
+            bufferingPolicy: .bufferingNewest(1)
+        )
+        let id = UUID()
+        subscribers[id] = continuation
+        continuation.onTermination = { [weak self] _ in
+            Task { await self?.removeSubscriber(id) }
+        }
+        return stream
+    }
+
+    func restore() async throws {
+        try await source.sync()
+        await broadcast()
+    }
+
+    /// Starts handling transaction updates. A second call while listening does nothing, so there
+    /// is never more than one subscription to the source's updates.
+    ///
+    /// Returns once the listening task exists, not once it is iterating: the subscription itself
+    /// is made inside that task. The task holds the service strongly until ``stopListening()`` —
+    /// the service is meant to live as long as the app.
+    func startListening() {
+        guard listener == nil else { return }
+        listener = Task {
+            await self.listen()
+        }
+    }
+
+    /// Stops pulling new updates. A record already being handled is still finished, but is not
+    /// broadcast: StoreKit's sequences end early under cancellation, so a value derived then could
+    /// be a truncated, falsely empty one.
+    func stopListening() {
+        listener?.cancel()
+        listener = nil
+    }
+
+    // MARK: - Private
+
+    private func listen() async {
+        for await record in await source.updates() {
+            await handle(record)
+        }
+    }
+
+    /// Unverified records grant nothing and are left unfinished (D171). A verified one — revoked
+    /// included — is finished, then the re-derived value is broadcast.
+    ///
+    /// Apple asks for content to be delivered before `finish()`. Foodge delivers nothing of its
+    /// own: what is owned is read back from StoreKit's records, which `finish()` does not remove
+    /// (`currentEntitlements` keeps non-consumables; `Transaction.all` keeps finished tips under
+    /// `SKIncludeConsumableInAppPurchaseHistory`). Finishing first makes the broadcast the point at
+    /// which a record is fully handled.
+    private func handle(_ record: PurchaseRecord) async {
+        guard record.isVerified else { return }
+        await record.finish()
+        guard !Task.isCancelled else { return }
+        await broadcast()
+    }
+
+    /// Yields only if no later broadcast has started meanwhile; that later one read the source
+    /// after this one did, so its value is at least as fresh.
+    private func broadcast() async {
+        broadcastGeneration += 1
+        let generation = broadcastGeneration
+        let value = await current()
+        guard generation == broadcastGeneration else { return }
+        for continuation in subscribers.values {
+            continuation.yield(value)
+        }
+    }
+
+    private func removeSubscriber(_ id: UUID) {
+        subscribers[id] = nil
+    }
+
+    /// The whole entitlement rule. Foodge+ is one non-consumable, so it grants every feature or
+    /// none; a tip counts only while verified and not refunded (D157, D168).
+    static func derive(owned: [PurchaseRecord], history: [PurchaseRecord], calendar: Calendar) -> Entitlements {
+        let ownsPlus = owned.contains { record in
+            record.isVerified && record.revocationDate == nil && record.productID == StoreProductID.plus
+        }
+        let tips = history
+            .filter { $0.isVerified && $0.revocationDate == nil }
+            .sorted { $0.purchaseDate < $1.purchaseDate }
+            .compactMap { record in
+                StoreProductID.tipTier(for: record.productID).map { tier in
+                    TipRecord(day: calendar.startOfDay(for: record.purchaseDate), tier: tier)
+                }
+            }
+        return Entitlements(features: ownsPlus ? Set(FoodgeFeature.allCases) : [], tips: tips)
+    }
+}
