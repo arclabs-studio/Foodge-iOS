@@ -35,7 +35,11 @@ struct DemonstrationSessionTests {
     /// opened on it independently.
     private func makeSUT() -> (launch: AppLaunch, liveURL: URL) {
         let url = TemporaryStore.makeURL()
-        return (AppLaunch(openLive: { try ContainerFactory.make(at: url) }), url)
+        let launch = AppLaunch(
+            openLive: { try ContainerFactory.make(at: url) },
+            liveEntitlements: .hermetic()
+        )
+        return (launch, url)
     }
 
     private func readyDependencies(_ launch: AppLaunch) throws -> AppDependencies {
@@ -175,7 +179,8 @@ struct DemonstrationSessionTests {
         let url = TemporaryStore.makeURL()
         let launch = AppLaunch(
             openLive: { try ContainerFactory.make(at: url) },
-            openDemonstration: { _ in throw FoodgeError.saveFailed }
+            openDemonstration: { _ in throw FoodgeError.saveFailed },
+            liveEntitlements: .hermetic()
         )
         await launch.load()
         let live = try readySession(launch)
@@ -201,7 +206,8 @@ struct DemonstrationSessionTests {
             openDemonstration: { id in
                 if gate.shouldFail { throw FoodgeError.storeUnavailable }
                 return try await DemonstrationSessionFactory.make(id)
-            }
+            },
+            liveEntitlements: .hermetic()
         )
         await launch.load()
         await launch.startDemonstration(.modestAllowance)
@@ -215,5 +221,37 @@ struct DemonstrationSessionTests {
 
         // Then no stale failure is left behind to be shown beside a working live session
         #expect(launch.demonstrationFailure == nil)
+    }
+}
+
+extension DemonstrationSessionTests {
+    @Test("A demonstration session reports every feature owned and no tips")
+    func aDemonstrationSessionOwnsEveryFeature() async throws {
+        // Given a running demonstration
+        let (launch, _) = makeSUT()
+        await launch.load()
+        await launch.startDemonstration(.generousAllowance)
+        let dependencies = try readyDependencies(launch)
+
+        // When
+        let entitlements = await dependencies.entitlements.current()
+
+        // Then — behaviour, not type: the live service over an empty source would report none
+        #expect(entitlements.features == Set(FoodgeFeature.allCases))
+        #expect(entitlements.tips.isEmpty)
+    }
+
+    /// The factory wires `DemonstrationEntitlements` into every scenario — the wiring, not the
+    /// value, is what `DemonstrationEntitlementsTests` cannot see.
+    @Test(
+        "Every scenario's session is wired to every feature owned",
+        arguments: DemonstrationScenarioID.allCases
+    )
+    func everyScenarioOwnsEveryFeature(id: DemonstrationScenarioID) async throws {
+        // Given
+        let session = try await DemonstrationSessionFactory.make(id)
+
+        // Then
+        #expect(await session.dependencies.entitlements.current().features == Set(FoodgeFeature.allCases))
     }
 }

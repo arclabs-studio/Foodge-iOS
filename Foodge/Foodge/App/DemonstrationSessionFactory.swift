@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 
 /// Builds a complete demonstration session: a throwaway in-memory store, seeded preferences, and
-/// dependencies that cannot reach Health, the notification centre or the real store.
+/// dependencies that cannot reach Health, the notification centre, StoreKit or the real store.
 ///
 /// This lives in the App layer because it names concrete Data types, which Presentation may not
 /// (D34/D94). The narrator is the **real** chain — a demonstration exists partly to prove genuine
@@ -47,7 +47,9 @@ enum DemonstrationSessionFactory {
                 clock: scenario.clock,
                 narrator: AppDependencies.liveNarrator(),
                 reminders: DemonstrationReminderService(),
-                localData: persistence
+                localData: persistence,
+                // Every Foodge+ feature shown, no purchase path, and no StoreKit at all (D169).
+                entitlements: DemonstrationEntitlements()
             ),
             demonstration: id
         )

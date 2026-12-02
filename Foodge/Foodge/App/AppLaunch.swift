@@ -58,18 +58,34 @@ final class AppLaunch {
     /// reached, since opening an in-memory container does not fail on request (D104).
     @ObservationIgnored private let openDemonstration: @MainActor (DemonstrationScenarioID) async throws -> AppSession
 
+    /// The live session's entitlements, owned here rather than by a session so the transaction
+    /// listener starts once and survives a retry or a demonstration round trip. Injectable so
+    /// "starts exactly once" can be proved against a scripted source instead of StoreKit.
+    @ObservationIgnored private let liveEntitlements: StoreKitEntitlementService
+
     init(
         openLive: @escaping @MainActor () throws -> ModelContainer = { try ContainerFactory.makeLive() },
         openDemonstration: @escaping @MainActor (DemonstrationScenarioID) async throws -> AppSession
-            = { try await DemonstrationSessionFactory.make($0) }
+            = { try await DemonstrationSessionFactory.make($0) },
+        liveEntitlements: StoreKitEntitlementService = StoreKitEntitlementService(
+            source: StoreKitTransactionSource(),
+            calendar: .autoupdatingCurrent
+        )
     ) {
         self.openLive = openLive
         self.openDemonstration = openDemonstration
+        self.liveEntitlements = liveEntitlements
     }
 
+    /// Starts the transaction listener as early as launch allows, before the store opens. Apple
+    /// delivers unfinished transactions through `Transaction.updates` once, right after launch,
+    /// and asks for the listener to exist from the start. `startListening()` only creates the
+    /// listening task — the subscription happens inside it — and ignores every call after the
+    /// first, so a retry cannot open a second listener.
     func load() async {
         guard case .loading = state else { return }
 
+        await liveEntitlements.startListening()
         await Task.yield()
         state = open()
     }
@@ -131,7 +147,10 @@ final class AppLaunch {
     private func open() -> State {
         do {
             let container = try openLive()
-            let session = AppSession(container: container, dependencies: AppDependencies(container: container))
+            let session = AppSession(
+                container: container,
+                dependencies: AppDependencies(container: container, entitlements: liveEntitlements)
+            )
             liveSession = session
             return .ready(session)
         } catch {

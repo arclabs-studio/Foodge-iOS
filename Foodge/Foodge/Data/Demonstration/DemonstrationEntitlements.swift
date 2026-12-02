@@ -1,0 +1,25 @@
+//
+//  DemonstrationEntitlements.swift
+//  Foodge
+//
+//  Created by ARC Labs Studio on 01/12/2026.
+//
+
+import Foundation
+
+/// Demonstration mode's entitlements: every Foodge+ feature owned, no tips (D169).
+///
+/// A demonstration is a showcase, and what App Review may see, so it shows the paid features. It
+/// holds no transaction source at all, so it cannot reach StoreKit or start a real transaction.
+struct DemonstrationEntitlements: EntitlementProviding {
+    func current() async -> Entitlements {
+        Entitlements(features: Set(FoodgeFeature.allCases), tips: [])
+    }
+
+    /// Finishes at once: nothing in a demonstration ever changes what is owned.
+    func updates() async -> AsyncStream<Entitlements> {
+        AsyncStream { $0.finish() }
+    }
+
+    func restore() async throws {}
+}
