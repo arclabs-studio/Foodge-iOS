@@ -3570,6 +3570,29 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
 - **Acceptance:** a checklist with each item ticked and dated.
 - **Tests / verifier:** the user.
 - **Evidence:**
+  - [x] **Paid Applications Schedule** (updated version) accepted by the owner — 2 Dec 2026.
+  - [x] **IAP products created** — 2 Dec 2026, via `asc iap setup` (base territory Spain), then one
+    IAP version each and `en-US` + `es-ES` localizations via `asc iap versions localizations create`.
+    Verified by readback (`asc iap list`, `asc iap pricing summary`, per-version localization lists):
+    one version and two localizations per product, no duplicates despite TLS-timeout retries.
+
+    | Product ID | ASC ID | Type | Price | Proceeds | Name en / es |
+    |---|---|---|---|---|---|
+    | `com.arclabs.foodge.plus` | 6841980668 | Non-consumable | 3.99 € | 2.79 € | Foodge+ / Foodge+ |
+    | `com.arclabs.foodge.tip.small` | 6841980838 | Consumable | 0.99 € | 0.69 € | A small bribe / Un pequeño soborno |
+    | `com.arclabs.foodge.tip.medium` | 6841981025 | Consumable | 1.99 € | 1.39 € | A generous bribe / Un soborno generoso |
+    | `com.arclabs.foodge.tip.large` | 6841981295 | Consumable | 2.99 € | 2.09 € | A scandalous bribe / Un soborno escandaloso |
+
+    Descriptions: Foodge+ "Full case file, plant-based dishes and new app icons." /
+    "Expediente completo, platos vegetales e iconos nuevos."; tips "Tip the judge. The verdict stays
+    the same." / "Una propina para el juez. El veredicto no cambia." Prices match `Foodge.storekit`
+    (D172). Family Sharing was not enabled at creation (D175); the readback returned
+    `familySharable: null`, so "off" is unconfirmed by the API — check it once in the web UI.
+    Apple-scheduled territory price adjustments (COL, EGY, RWA, TUR, effective 3 Dec 2026) were left as
+    Apple set them.
+  - [ ] All four are `MISSING_METADATA`: App Review screenshot per product (after WU-30-B's purchase
+    UI exists) and availability; submitted with the 1.0 binary.
+  - [ ] Banking and tax; Small Business Program; Spanish tax registration.
 - **Next:** WU-30-A needs the product IDs to match.
 
 ### Phases 1–3 (stubs — expand when the phase is taken)
