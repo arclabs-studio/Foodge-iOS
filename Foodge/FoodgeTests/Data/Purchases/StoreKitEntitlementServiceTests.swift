@@ -134,79 +134,79 @@ struct StoreKitEntitlementServiceTests {
         #expect(await sut.current().features == allFeatures)
     }
 
-    // MARK: - Tips
+    // MARK: - Bribes
 
-    @Test("Tips carry their tier and the local day of purchase, on the daylight-saving day")
-    func tipsMapToTierAndLocalDay() async {
-        // Given a small tip bought at 00:30 local on the day Spain springs forward
+    @Test("Bribes carry their tier and the local day of purchase, on the daylight-saving day")
+    func bribesMapToTierAndLocalDay() async {
+        // Given a small bribe bought at 00:30 local on the day Spain springs forward
         let counter = FinishCounter()
         let purchase = TestCalendar.date(2026, 3, 29, 0, 30)
-        let (sut, _, _) = makeSUT(history: [record("t", StoreProductID.tipSmall, date: purchase, counter: counter)])
+        let (sut, _, _) = makeSUT(history: [record("t", StoreProductID.bribeSmall, date: purchase, counter: counter)])
 
         // When
-        let tips = await sut.current().tips
+        let bribes = await sut.current().bribes
 
         // Then the day is local midnight of the 29th (oracle: a literal local date), not a UTC day
         // or the purchase instant — wrong implementation: stores purchaseDate unchanged
-        #expect(tips == [TipRecord(day: TestCalendar.date(2026, 3, 29), tier: .small)])
+        #expect(bribes == [BribeRecord(day: TestCalendar.date(2026, 3, 29), tier: .small)])
     }
 
-    @Test("The injected calendar decides the tip's day")
-    func tipDayUsesTheInjectedCalendar() async throws {
+    @Test("The injected calendar decides the bribe's day")
+    func bribeDayUsesTheInjectedCalendar() async throws {
         // Given the same instant, 00:30 in Madrid, which is still the 28th in UTC
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = try #require(TimeZone(identifier: "UTC"))
         let counter = FinishCounter()
         let purchase = TestCalendar.date(2026, 3, 29, 0, 30)
         let (sut, _, _) = makeSUT(
-            history: [record("t", StoreProductID.tipLarge, date: purchase, counter: counter)],
+            history: [record("t", StoreProductID.bribeLarge, date: purchase, counter: counter)],
             calendar: utc
         )
 
         // Then — wrong implementation: always uses Calendar.current or a fixed Madrid calendar
         let expectedDay = TestCalendar.date(2026, 3, 28, calendar: utc)
-        #expect(await sut.current().tips == [TipRecord(day: expectedDay, tier: .large)])
+        #expect(await sut.current().bribes == [BribeRecord(day: expectedDay, tier: .large)])
     }
 
-    @Test("Every tip product maps to its own tier", arguments: [
-        (StoreProductID.tipSmall, TipTier.small),
-        (StoreProductID.tipMedium, TipTier.medium),
-        (StoreProductID.tipLarge, TipTier.large)
+    @Test("Every bribe product maps to its own tier", arguments: [
+        (StoreProductID.bribeSmall, BribeTier.small),
+        (StoreProductID.bribeMedium, BribeTier.medium),
+        (StoreProductID.bribeLarge, BribeTier.large)
     ])
-    func eachTipProductMapsToItsTier(productID: String, tier: TipTier) async {
+    func eachBribeProductMapsToItsTier(productID: String, tier: BribeTier) async {
         // Given
         let counter = FinishCounter()
         let (sut, _, _) = makeSUT(history: [record("t", productID, counter: counter)])
 
         // Then
-        #expect(await sut.current().tips.map(\.tier) == [tier])
+        #expect(await sut.current().bribes.map(\.tier) == [tier])
     }
 
-    @Test("A revoked tip is excluded", .tags(.critical))
-    func revokedTipIsExcluded() async {
-        // Given one revoked and one live tip — wrong implementation: ignores revocationDate
+    @Test("A revoked bribe is excluded", .tags(.critical))
+    func revokedBribeIsExcluded() async {
+        // Given one revoked and one live bribe — wrong implementation: ignores revocationDate
         let counter = FinishCounter()
         let (sut, _, _) = makeSUT(history: [
-            record("a", StoreProductID.tipLarge, date: TestCalendar.date(2026, 10, 1, 9), revoked: true, counter: counter),
-            record("b", StoreProductID.tipSmall, date: TestCalendar.date(2026, 10, 2, 9), counter: counter)
+            record("a", StoreProductID.bribeLarge, date: TestCalendar.date(2026, 10, 1, 9), revoked: true, counter: counter),
+            record("b", StoreProductID.bribeSmall, date: TestCalendar.date(2026, 10, 2, 9), counter: counter)
         ])
 
-        // Then only the live tip remains
-        #expect(await sut.current().tips == [TipRecord(day: TestCalendar.date(2026, 10, 2), tier: .small)])
+        // Then only the live bribe remains
+        #expect(await sut.current().bribes == [BribeRecord(day: TestCalendar.date(2026, 10, 2), tier: .small)])
     }
 
-    @Test("An unverified tip is excluded", .tags(.critical))
-    func unverifiedTipIsExcluded() async {
+    @Test("An unverified bribe is excluded", .tags(.critical))
+    func unverifiedBribeIsExcluded() async {
         // Given — wrong implementation: ignores isVerified
         let counter = FinishCounter()
-        let (sut, _, _) = makeSUT(history: [record("a", StoreProductID.tipMedium, verified: false, counter: counter)])
+        let (sut, _, _) = makeSUT(history: [record("a", StoreProductID.bribeMedium, verified: false, counter: counter)])
 
         // Then
-        #expect(await sut.current().tips.isEmpty)
+        #expect(await sut.current().bribes.isEmpty)
     }
 
-    @Test("A tip with an unknown product ID is ignored")
-    func unknownTipIsIgnored() async {
+    @Test("A bribe with an unknown product ID is ignored")
+    func unknownBribeIsIgnored() async {
         // Given — wrong implementation: maps unknown IDs to a default tier
         let counter = FinishCounter()
         let (sut, _, _) = makeSUT(history: [
@@ -214,29 +214,29 @@ struct StoreKitEntitlementServiceTests {
             record("b", StoreProductID.plus, counter: counter)
         ])
 
-        // Then neither the unknown tip nor the non-tip product appears as a tip
-        #expect(await sut.current().tips.isEmpty)
+        // Then neither the unknown bribe nor the non-bribe product appears as a bribe
+        #expect(await sut.current().bribes.isEmpty)
     }
 
-    @Test("Tips are ordered by purchase date, oldest first")
-    func tipsAreOrderedOldestFirst() async {
+    @Test("Bribes are ordered by purchase date, oldest first")
+    func bribesAreOrderedOldestFirst() async {
         // Given a history delivered newest first
         let counter = FinishCounter()
         let (sut, _, _) = makeSUT(history: [
-            record("c", StoreProductID.tipLarge, date: TestCalendar.date(2026, 11, 20, 9), counter: counter),
-            record("a", StoreProductID.tipSmall, date: TestCalendar.date(2026, 10, 1, 9), counter: counter),
-            record("b", StoreProductID.tipMedium, date: TestCalendar.date(2026, 10, 15, 9), counter: counter)
+            record("c", StoreProductID.bribeLarge, date: TestCalendar.date(2026, 11, 20, 9), counter: counter),
+            record("a", StoreProductID.bribeSmall, date: TestCalendar.date(2026, 10, 1, 9), counter: counter),
+            record("b", StoreProductID.bribeMedium, date: TestCalendar.date(2026, 10, 15, 9), counter: counter)
         ])
 
         // Then — wrong implementation: preserves source order
-        #expect(await sut.current().tips.map(\.tier) == [.small, .medium, .large])
+        #expect(await sut.current().bribes.map(\.tier) == [.small, .medium, .large])
     }
 
-    @Test("Tips never unlock features")
-    func tipsDoNotUnlockFeatures() async {
-        // Given only a tip in history
+    @Test("Bribes never unlock features")
+    func bribesDoNotUnlockFeatures() async {
+        // Given only a bribe in history
         let counter = FinishCounter()
-        let (sut, _, _) = makeSUT(history: [record("a", StoreProductID.tipSmall, counter: counter)])
+        let (sut, _, _) = makeSUT(history: [record("a", StoreProductID.bribeSmall, counter: counter)])
 
         // Then — wrong implementation: derives features from any purchase
         #expect(await sut.current().features.isEmpty)
@@ -272,7 +272,7 @@ struct StoreKitEntitlementServiceTests {
         let stream = await sut.updates()
         await sut.startListening()
         await source.push(record("bad", StoreProductID.plus, verified: false, counter: counter))
-        await source.push(record("sentinel", StoreProductID.tipSmall, counter: counter))
+        await source.push(record("sentinel", StoreProductID.bribeSmall, counter: counter))
 
         // When both have been handled (updates are processed in order, so the sentinel's finish
         // proves the unverified one has already been seen)
@@ -336,7 +336,7 @@ struct StoreKitEntitlementServiceTests {
         // When it is started twice and an update is then handled (proving the listener is running)
         await sut.startListening()
         await sut.startListening()
-        let purchase = record("p", StoreProductID.tipSmall, counter: counter)
+        let purchase = record("p", StoreProductID.bribeSmall, counter: counter)
         await source.push(purchase)
         _ = await nextBroadcast(stream)
 
@@ -356,7 +356,7 @@ struct StoreKitEntitlementServiceTests {
         let (sut, source, counter) = makeSUT()
         let stream = await sut.updates()
         await sut.startListening()
-        await source.push(record("before", StoreProductID.tipSmall, counter: counter))
+        await source.push(record("before", StoreProductID.bribeSmall, counter: counter))
         _ = await nextBroadcast(stream)
 
         // When it is stopped
@@ -367,7 +367,7 @@ struct StoreKitEntitlementServiceTests {
         await source.waitUntilUnsubscribed()
 
         // And a later update reaches no listener
-        await source.push(record("after", StoreProductID.tipSmall, counter: counter))
+        await source.push(record("after", StoreProductID.bribeSmall, counter: counter))
         #expect(await counter.count(for: "before") == 1)
         #expect(await counter.count(for: "after") == 0)
     }
@@ -415,6 +415,16 @@ struct StoreKitEntitlementServiceTests {
         // last (D168). The stream buffers only its newest value.
         var iterator = stream.makeAsyncIterator()
         #expect(await iterator.next() == .free)
+    }
+
+    @Test("The live service offers purchases and Restore (D177)")
+    func liveServiceOffersPurchases() {
+        // Given the live-shaped service
+        let (sut, _, _) = makeSUT()
+
+        // Then — oracle: the product rule; wrong implementation: false, which hides Restore from
+        // every real buyer
+        #expect(sut.offersPurchases)
     }
 
     @Test("A sync failure propagates to the caller", .tags(.critical))

@@ -47,6 +47,7 @@ struct DeleteLocalDataSection: View {
 
             if isDeleting {
                 ProgressView()
+                    .accessibilityLabel(Text("Deleting…", comment: "VoiceOver: local data is being deleted (D183)"))
             }
 
             switch vm.deleteState {

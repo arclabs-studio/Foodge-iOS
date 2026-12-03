@@ -48,6 +48,18 @@ struct SymbolNameTests {
         #expect(image != nil, "\(kind.rawValue) names the symbol \"\(name)\", which is not an SF Symbol.")
     }
 
+    @Test("Every Foodge+ feature's symbol name is a real SF Symbol", arguments: FoodgeFeature.allCases)
+    func foodgeFeatureSymbolNameResolves(feature: FoodgeFeature) {
+        // Given a Foodge+ feature and the symbol name its row on the sheet draws
+        let name = feature.symbolName
+
+        // When the system is asked for that symbol
+        let image = UIImage(systemName: name)
+
+        // Then it exists
+        #expect(image != nil, "\(feature.rawValue) names the symbol \"\(name)\", which is not an SF Symbol.")
+    }
+
     // MARK: - The bands differ
 
     @Test("The four allowance bands each have a symbol of their own")

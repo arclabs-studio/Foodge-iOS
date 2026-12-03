@@ -34,4 +34,10 @@ enum FoodgeError: Error, Hashable, Sendable {
     /// The reminder could not be scheduled, and Foodge cannot say why. Never reported as a
     /// refusal — the same distinction `healthAuthorizationFailed` keeps for Health.
     case reminderSchedulingFailed
+    /// The person cancelled a Restore, usually at the Apple Account sign-in. Not a failure: no
+    /// message is shown (D178).
+    case restoreCancelled
+    /// A Restore did not complete, and Foodge cannot say why. Never shown with StoreKit's own
+    /// error text (D178).
+    case restoreFailed
 }

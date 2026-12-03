@@ -13,6 +13,9 @@ struct MainTabView: View {
     @State private var today: TodayViewModel
     @State private var history: HistoryViewModel
     @State private var settings: SettingsViewModel
+    /// Held here rather than in Settings so what is owned outlives the sheet, and the screens that
+    /// lock features later can present the same Foodge+ sheet from the same state (D176).
+    @State private var foodgePlus: FoodgePlusViewModel
     /// Passed down to Settings, and called once the local store has actually been emptied.
     private let onLocalDataErased: () -> Void
     /// Starting, reporting on and leaving a demonstration — all of it owned by `AppLaunch` and
@@ -35,6 +38,7 @@ struct MainTabView: View {
         _today = State(wrappedValue: dependencies.makeTodayViewModel())
         _history = State(wrappedValue: dependencies.makeHistoryViewModel())
         _settings = State(wrappedValue: dependencies.makeSettingsViewModel())
+        _foodgePlus = State(wrappedValue: dependencies.makeFoodgePlusViewModel())
         self.demonstration = demonstration
         self.onLocalDataErased = onLocalDataErased
     }
@@ -45,6 +49,7 @@ struct MainTabView: View {
                 TodayFlowView(
                     vm: today,
                     settings: settings,
+                    foodgePlus: foodgePlus,
                     onLocalDataErased: onLocalDataErased,
                     demonstration: demonstration
                 )
@@ -61,6 +66,8 @@ struct MainTabView: View {
         // the bar reachable rather than hiding it: it expands again the moment the user scrolls
         // back up.
         .tabBarMinimizeBehavior(.onScrollDown)
+        // For the life of the session: a purchase or a refund shows here with no relaunch.
+        .task { await foodgePlus.observe() }
     }
 }
 
