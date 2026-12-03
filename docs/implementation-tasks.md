@@ -3586,13 +3586,25 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
     Descriptions: Foodge+ "Full case file, plant-based dishes and new app icons." /
     "Expediente completo, platos vegetales e iconos nuevos."; tips "Tip the judge. The verdict stays
     the same." / "Una propina para el juez. El veredicto no cambia." Prices match `Foodge.storekit`
-    (D172). Family Sharing was not enabled at creation (D175); the readback returned
-    `familySharable: null`, so "off" is unconfirmed by the API — check it once in the web UI.
+    (D172). Family Sharing was not enabled at creation (D175); the API does not expose the
+    attribute (`asc iap view` omits it).
     Apple-scheduled territory price adjustments (COL, EGY, RWA, TUR, effective 3 Dec 2026) were left as
     Apple set them.
+  - [x] **Family Sharing off on Foodge+** (D175) — confirmed by the owner in the App Store Connect web
+    UI, 3 Dec 2026.
+  - [x] **Agreements, banking, tax** — account-level, already in place from Favres (same developer
+    account). Read from App Store Connect ▸ Business on 3 Dec 2026: Paid Apps Agreement **Active**
+    (2 Dec 2026 – 11 Mar 2027); Free Apps Agreement Active; bank account Active (ES, EUR); U.S. W-8BEN
+    and certificate of foreign status Active (filed 22 May 2026); EU Digital Services Act compliance
+    Active. DAC7 entry updated 22 May 2026 with an empty status column — owner to confirm. Both
+    agreements end 11 Mar 2027: watch for Apple's renewal prompt.
+  - [x] **Spanish tax registration** — not per app; taken as done with Favres (proposed 3 Dec 2026,
+    owner did not object). Not visible in App Store Connect, so unverified here.
+  - [ ] **Small Business Program** — not shown on the Business page; owner to confirm from Apple's
+    enrolment email or developer.apple.com. Hint only: the 2.79 € Foodge+ proceeds estimate equals
+    85 % of 3.99 € net of 21 % VAT, which fits the 15 % rate.
   - [ ] All four are `MISSING_METADATA`: App Review screenshot per product (after WU-30-B's purchase
     UI exists) and availability; submitted with the 1.0 binary.
-  - [ ] Banking and tax; Small Business Program; Spanish tax registration.
 - **Next:** WU-30-A needs the product IDs to match.
 
 ### Phases 1–3 (stubs — expand when the phase is taken)
