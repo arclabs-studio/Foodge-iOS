@@ -42,3 +42,11 @@ Related: [[unverified-transactions-stay-unfinished]].
 - **D180** is a release gate, not code: the sheet sells features B does not build, so no build with B
   goes to TestFlight or review before WU-30-D/E/F. Lesson: a purchase screen that lands before
   its features is an App Review 3.1.1 risk — sequence the release, or gate the row.
+
+## Proved by hand (3 Dec 2026, evening)
+
+The local `Foodge.storekit` session **does** show a "Sign in with Apple Account" prompt on Restore
+(Cancel / OK, "[Environment: Xcode]"), so D178 needed no device: cancelling left no message and no
+spinner. The three outcomes look different on screen — "Nothing to restore…" if `sync()` returned
+normally, "Restore didn't finish…" for any other error, nothing at all only for `userCancelled` — so a
+blank screen after Cancel is real evidence. Sandbox and production remain untested.

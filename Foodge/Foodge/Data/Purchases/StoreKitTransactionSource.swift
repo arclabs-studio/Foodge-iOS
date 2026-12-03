@@ -48,8 +48,8 @@ struct StoreKitTransactionSource: TransactionSource {
 
     /// Apple's `AppStore.sync()` page names no errors. A cancel is taken to arrive as
     /// `StoreKitError.userCancelled`, the one cancel case `StoreKitError` declares. That is not
-    /// documented for `sync()` and still has to be confirmed by hand (D178). Nothing of StoreKit's
-    /// own error leaves this file.
+    /// documented for `sync()`; it was confirmed by hand in the Xcode StoreKit environment, not in
+    /// sandbox or production (D178). Nothing of StoreKit's own error leaves this file.
     func sync() async throws {
         do {
             try await AppStore.sync()
