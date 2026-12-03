@@ -18,6 +18,7 @@ import SwiftUI
 struct TodayFlowView: View {
     @Bindable var vm: TodayViewModel
     @Bindable var settings: SettingsViewModel
+    let foodgePlus: FoodgePlusViewModel
     let onLocalDataErased: () -> Void
     let demonstration: DemonstrationControls
 
@@ -72,6 +73,7 @@ struct TodayFlowView: View {
         .sheet(isPresented: $isShowingSettings) {
             SettingsView(
                 vm: settings,
+                foodgePlus: foodgePlus,
                 onLocalDataErased: onLocalDataErased,
                 demonstration: sheetSafeControls
             )
@@ -84,6 +86,7 @@ struct TodayFlowView: View {
         TodayFlowView(
             vm: PreviewDependencies.all.makeTodayViewModel(),
             settings: PreviewDependencies.all.makeSettingsViewModel(),
+            foodgePlus: PreviewDependencies.all.makeFoodgePlusViewModel(),
             onLocalDataErased: {},
             demonstration: .previewInert
         )

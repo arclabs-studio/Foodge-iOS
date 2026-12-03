@@ -417,6 +417,16 @@ struct StoreKitEntitlementServiceTests {
         #expect(await iterator.next() == .free)
     }
 
+    @Test("The live service offers purchases and Restore (D177)")
+    func liveServiceOffersPurchases() {
+        // Given the live-shaped service
+        let (sut, _, _) = makeSUT()
+
+        // Then — oracle: the product rule; wrong implementation: false, which hides Restore from
+        // every real buyer
+        #expect(sut.offersPurchases)
+    }
+
     @Test("A sync failure propagates to the caller", .tags(.critical))
     func restoreFailurePropagates() async {
         // Given a source whose sync fails

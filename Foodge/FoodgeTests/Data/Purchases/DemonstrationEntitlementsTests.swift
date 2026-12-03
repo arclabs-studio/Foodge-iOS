@@ -38,4 +38,13 @@ struct DemonstrationEntitlementsTests {
         // Then the entitlements are unchanged (wrong implementation: throws "unsupported")
         #expect(await sut.current().features == Set(FoodgeFeature.allCases))
     }
+
+    @Test("It does not offer purchases or Restore")
+    func offersNoPurchases() {
+        // Given
+        let sut = DemonstrationEntitlements()
+
+        // Then — oracle: the product rule (D177); wrong implementation: true, which shows a buy button over a store it cannot reach
+        #expect(!sut.offersPurchases)
+    }
 }

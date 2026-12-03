@@ -33,6 +33,11 @@ actor StoreKitEntitlementService: EntitlementProviding {
         self.calendar = calendar
     }
 
+    /// The live service is the one provider that reaches the App Store (D177).
+    nonisolated var offersPurchases: Bool {
+        true
+    }
+
     func current() async -> Entitlements {
         let owned = await source.currentEntitlements()
         let history = await source.consumableHistory()

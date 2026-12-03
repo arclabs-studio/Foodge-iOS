@@ -16,6 +16,7 @@ import SwiftUI
 @MainActor
 struct SettingsView: View {
     @Bindable var vm: SettingsViewModel
+    let foodgePlus: FoodgePlusViewModel
     /// Called once the local store has actually been emptied, so the app can go back to its
     /// first-launch state instead of showing a profile that no longer exists.
     let onLocalDataErased: () -> Void
@@ -39,6 +40,11 @@ struct SettingsView: View {
                 // case is gone from this iPhone when nothing was ever on the iPhone (D102).
                 if !demonstration.isRunning {
                     EveningReminderSection(vm: vm)
+                }
+                // The provider decides, not the session flag: a demonstration's cannot reach
+                // StoreKit and offers nothing to buy or restore (D177).
+                if foodgePlus.offersPurchases {
+                    FoodgePlusSection(vm: foodgePlus)
                 }
                 HealthGuidanceSection()
                 JudgeFlourishSection(vm: vm)
@@ -64,6 +70,8 @@ struct SettingsView: View {
                 Button(role: .close) { dismiss() }
             }
             .task { await vm.load() }
+            // The Foodge+ state outlives this sheet, so an old Restore answer is cleared here.
+            .onDisappear { foodgePlus.clearRestoreResult() }
             .onChange(of: vm.deleteState) { _, state in
                 guard state == .deleted else { return }
                 onLocalDataErased()
@@ -74,12 +82,32 @@ struct SettingsView: View {
 
 #if DEBUG
     #Preview(traits: .sampleData) {
-        SettingsView(vm: PreviewDependencies.all.makeSettingsViewModel(), onLocalDataErased: {}, demonstration: .previewInert)
+        SettingsView(
+            vm: PreviewDependencies.all.makeSettingsViewModel(),
+            foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+            onLocalDataErased: {},
+            demonstration: .previewInert
+        )
+    }
+
+    #Preview("Foodge+ owned", traits: .sampleData) {
+        @Previewable @State var foodgePlus = PreviewDependencies
+            .foodgePlus(owned: true)
+            .makeFoodgePlusViewModel()
+
+        SettingsView(
+            vm: PreviewDependencies.all.makeSettingsViewModel(),
+            foodgePlus: foodgePlus,
+            onLocalDataErased: {},
+            demonstration: .previewInert
+        )
+        .task { await foodgePlus.observe() }
     }
 
     #Preview("During a demonstration", traits: .sampleData) {
         SettingsView(
             vm: PreviewDependencies.all.makeSettingsViewModel(),
+            foodgePlus: PreviewDependencies.foodgePlus(offersPurchases: false).makeFoodgePlusViewModel(),
             onLocalDataErased: {},
             demonstration: .previewRunning
         )
@@ -90,7 +118,12 @@ struct SettingsView: View {
             .reminderRefused()
             .makeSettingsViewModel()
 
-        SettingsView(vm: vm, onLocalDataErased: {}, demonstration: .previewInert)
+        SettingsView(
+            vm: vm,
+            foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+            onLocalDataErased: {},
+            demonstration: .previewInert
+        )
             .task {
                 vm.reminderEnabled = true
                 await vm.reminderEnabledChanged(to: true)

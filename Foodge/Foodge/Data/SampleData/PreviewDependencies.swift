@@ -120,6 +120,31 @@
             )
         }
 
+        /// Settings and the Foodge+ sheet in one purchase state: not owned, owned, a Restore that
+        /// fails, or a demonstration, which offers no purchase at all (D177).
+        static func foodgePlus(
+            owned: Bool = false,
+            restoreFailure: FoodgeError? = nil,
+            offersPurchases: Bool = true
+        ) -> AppDependencies {
+            let base = all
+            return AppDependencies(
+                authorization: base.authorization,
+                evidence: base.evidence,
+                store: base.store,
+                caseStore: base.caseStore,
+                clock: base.clock,
+                narrator: base.narrator,
+                reminders: base.reminders,
+                localData: base.localData,
+                entitlements: PreviewEntitlements(
+                    owned: owned,
+                    restoreFailure: restoreFailure,
+                    offersPurchases: offersPurchases
+                )
+            )
+        }
+
         private static func make(
             authorization: PreviewAuthorization,
             snapshot: EvidenceSnapshot,
@@ -206,18 +231,26 @@
         func cancel() async {}
     }
 
-    /// The free tier, unchanging, with nothing to restore. Previews never reach StoreKit; the
-    /// Foodge+ states get their own dependency sets when the screens that show them land (WU-30-B).
+    /// A fixed purchase state that never changes. Previews never reach StoreKit: Restore either
+    /// succeeds with nothing new or throws the scripted failure. The free tier by default.
     private struct PreviewEntitlements: EntitlementProviding {
+        var owned = false
+        var restoreFailure: FoodgeError?
+        var offersPurchases = true
+
         func current() async -> Entitlements {
-            .free
+            owned ? Entitlements(features: Set(FoodgeFeature.allCases), tips: []) : .free
         }
 
         func updates() async -> AsyncStream<Entitlements> {
             AsyncStream { $0.finish() }
         }
 
-        func restore() async throws {}
+        func restore() async throws {
+            if let restoreFailure {
+                throw restoreFailure
+            }
+        }
     }
 
     /// Reports deletion as done, or refuses it, without a store to empty.

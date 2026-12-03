@@ -202,6 +202,14 @@ Status legend: ⬜ not started · 🟦 in progress · ✅ closed green · 🟥 b
 | D173 | **`SKTestSession` is not used: `StoreKitTest` cannot be imported under the zero-warning gate (WU-30-A spike).** The fake transaction source behind the `PurchaseRecord` seam is the unit's only automated oracle. The real purchase path is checked by hand in the simulator against `Foodge.storekit` (set on the scheme) when the UI lands in WU-30-B. | Spike on 1 Dec 2026, Xcode 27.0, iOS 27.0 simulator SDK: `import StoreKitTest` fails to build the SDK's own module — `SKTestTransaction.h:34: error: 'SKPaymentTransactionState' is deprecated: first deprecated in iOS 18.0` — because `SWIFT_TREAT_WARNINGS_AS_ERRORS = YES` passes `-Werror` to the Clang importer. The only way through was `-Xcc -Wno-deprecated-declarations` on the test target, which silences every Objective-C deprecation the tests import; the owner declined that carve-out. Re-check when a later SDK fixes Apple's header. |
 | D174 | **Entitlement is decided against `PurchaseRecord`, a plain value, never against StoreKit's `Transaction` (WU-30-A).** `StoreKitTransactionSource` is the only file that imports StoreKit; it maps each `VerificationResult<Transaction>` to `PurchaseRecord(productID, purchaseDate, revocationDate, isVerified, finish)` and decides nothing. `StoreKitEntitlementService` (an actor) holds every rule: Foodge+ grants all `FoodgeFeature`s or none; a tip counts while verified and not revoked; a verified update is finished, then the re-derived value is broadcast; an unverified one is neither (D171). | `Transaction` cannot be built in a test and `StoreKitTest` cannot be imported (D173), so without this seam no rule would have an oracle. Finish-then-broadcast replaced broadcast-then-finish during the unit: entitlement is read back from StoreKit's records, which `finish()` does not remove, so nothing is delivered before it, and the broadcast becomes a deterministic "handled" signal for tests and callers. `updates()` is `async` in `EntitlementProviding` (the plan wrote it synchronous) so an actor can satisfy it. |
 | D175 | **Foodge+ is not Family Shareable.** `Foodge.storekit` has `familyShareable: false`, and the App Store Connect product created in WU-30-I must leave Family Sharing off. The code grants whatever `Transaction.currentEntitlements` reports, so the App Store Connect setting is the real switch. | Decided by the owner on 1 Dec 2026 (raised by `axiom:iap-auditor`, which found no decision recorded). Apple lets Family Sharing be turned on later but never off again, so off is the reversible starting point. |
+| D176 | **WU-30-B ships Settings entry points only; entry points from locked features land with the units that lock them** (WU-30-D case file, WU-30-E icons, WU-30-F pack). | Decided with the owner on 3 Dec 2026. Nothing is locked yet when B lands, so an entry point from a locked feature would point from a screen that does not exist. The Foodge+ view model is owned by `MainTabView` so those units can present the same sheet without a second purchase state. |
+| D177 | **`EntitlementProviding` gains `offersPurchases: Bool`.** `StoreKitEntitlementService` answers `true`, `DemonstrationEntitlements` `false`; the Foodge+ and Restore rows are hidden when it is `false`. | Decided with the owner on 3 Dec 2026. The provider that cannot reach StoreKit is the one that says purchases are off, so the UI gate cannot drift from the session (D169). The alternative, reading `DemonstrationControls.isRunning` in the view, puts the same fact in two places. |
+| D178 | **A Restore cancelled by the person returns to idle with no message; any other failure shows the failure line.** `StoreKitTransactionSource.sync()` maps `StoreKitError.userCancelled` to `FoodgeError.restoreCancelled` and every other error to `FoodgeError.restoreFailed`. | Decided with the owner on 3 Dec 2026. Apple's `AppStore.sync()` page names no errors, so the mapping rests on `StoreKitError.userCancelled` ("The user canceled") being the only cancel case StoreKit has. It is proved by hand by cancelling the Restore sign-in on purpose; the mapping is wrong, and the unit stops, if anything other than `userCancelled` arrives **or if `sync()` returns without throwing** (then a cancel would read as a completed Restore). A local `Foodge.storekit` session may show no sign-in at all, so the proof may need a sandbox account on a device. The cost of the other choice, no cancel state, is a person who cancelled being told the App Store could not be reached. |
+| D179 | **The Restore success line says what the sync found** (wording amended by D181). Owned after sync: *Foodge+ restored.* / *Foodge+ restaurado.* Not owned: *Nothing to restore on this Apple Account.* / *No hay nada que restaurar en esta cuenta de Apple.* | Decided with the owner on 3 Dec 2026, replacing the plan's *Purchases restored.*, which would also show after a sync that found nothing — claiming more than happened. |
+| D180 | **No build containing WU-30-B goes to TestFlight or App Review until WU-30-D, E and F have landed.** The Foodge+ sheet lists the case file, the plant-based pack and new icons beside a live Buy button, and B gates none of them (D176). | Decided with the owner on 3 Dec 2026, after `arc-audit-hig` and `axiom:iap-auditor` both flagged it as a blocker: a buyer would get nothing visible, which is the App Review 3.1.1 risk of selling what is not delivered. The alternatives cost more: hiding the row in Release builds adds code to remove later, and "Coming soon" labels invite the same rejection. Streaks, named in the case-file line, must exist by the time D lands. |
+| D181 | **Two lines of approved copy are narrowed so they claim no more than happens, amending D179.** Restore success when owned: *Foodge+ is on this Apple Account.* / *Foodge+ está en esta cuenta de Apple.* (was *Foodge+ restored.*, untrue when it was already owned before the tap). Disclosure footer: *…never changes how the category is decided.* / *…nunca cambia cómo se decide la categoría.* (was *verdict*: the plant-based pack widens the pool, so it can change which dish appears, D156). | Decided with the owner on 3 Dec 2026 on `axiom:iap-auditor` and `arc-audit-hig` findings. Same rule as D179: say what is known. |
+| D182 | **`FoodgePlusProductSection` is the one Presentation file that imports StoreKit, for `ProductView` alone, narrowing D174's "`StoreKitTransactionSource` is the only file that imports StoreKit".** It holds no logic: no purchase handler, no transaction access; price and Buy are StoreKit's, and completed purchases still reach the app only through `Transaction.updates` in Data. No view model names StoreKit. | Recorded on 3 Dec 2026 on an `arc-constitution-review` finding that the ledger claimed more than the code. `ProductView` is the point of D153 (the storefront's own price, never our copy) and is a SwiftUI view, so it cannot live in Data. |
+| D183 | **The Restore failure line names no cause:** *Restore didn’t finish. Try again.* / *La restauración no terminó. Vuelve a intentarlo.* (was *Couldn’t reach the App Store.*). Both progress spinners — Restore and *Delete local data* — get a VoiceOver label: *Restoring…* / *Restaurando…*, *Deleting…* / *Borrando…*. | Decided with the owner on 3 Dec 2026. `arc-constitution-review`: every non-cancel error maps to `restoreFailed` (D178), so a network cause claimed more than the code knows. `arc-audit-accessibility` (WCAG 4.1.3): a bare `ProgressView` read only "In progress"; the delete row had the same gap, so both change together. |
 
 ---
 
@@ -3434,12 +3442,12 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
 
 ### WU-30-B ⬜ Foodge+ sheet and Restore
 
-**D153, D155, D156.**
+**D153, D155, D156, D176–D183.**
 
 - **Objective / scope:** a sheet with the feature list (our copy), `ProductView(id:)` and our own
   Restore button calling `AppStore.sync()` (`.storeButton(.visible, for: .restorePurchases)` applies to
-  `StoreView`/`SubscriptionStoreView` only). Settings rows "Foodge+" and "Restore purchases"; entry
-  points from locked features. The disclosure copy mentions Apple Health. ES/EN through
+  `StoreView`/`SubscriptionStoreView` only). Settings rows "Foodge+" and "Restore purchases". Entry
+  points from locked features move to WU-30-D/E/F (D176). The disclosure copy mentions Apple Health. ES/EN through
   `StringCatalogEdit`.
 - **Inputs / docs:** HIG in-app purchase; skills `swiftui-doctrine`, `ios-accessibility-wcag`; D118/D119.
 - **Acceptance:** a view-model test that an entitlement update unlocks features with no relaunch, and
@@ -3447,8 +3455,23 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
   a **manual check** on the simulator, recorded with a screenshot path.
 - **Tests / verifier:** `foodge-verify`; `arc-verify-ui`; `arc-audit-hig`; `arc-audit-accessibility`;
   `arc-constitution-review`.
-- **Evidence:**
-- **Next:** WU-30-C.
+- **Evidence (3 Dec 2026, partial — unit stays ⬜ until the hand walk):** `BuildProject` + `GetBuildLog`
+  severity warning → `totalFound: 0`; `RunAllTests` **510/510** on iPhone 17 Pro (27.0), up from 485 (new:
+  `FoodgePlusViewModelTests` 16, `RestoreStateMessageTests` 4, plus `offersPurchases` and symbol tests).
+  Mutation checks, each reverted and each failing as named: updates ignored (2), restore error swallowed (2),
+  demonstration offering purchases (2), live service not offering (1), Restore always applying its read
+  (`restoreReadNeverOverwritesANewerUpdate`), reading before subscribing (`updateDuringFirstReadIsKept`), clear
+  ignoring a running Restore (1), no-op clear (1), old failure copy (`failureNamesNoCause`), reentrancy guard
+  removed (`restoreIsNotReentered`, by the 1-minute time limit). Previews rendered: sheet en/es, dark, AX5 en/es
+  (symbols dropped at AX sizes, `FoodgeFeatureRow`), Settings section owned AX5 dark es. iOS 26 preview not
+  possible (the host renders on 27.0 whatever the destination). Agents: `arc-audit-concurrency` (0 blockers; stale
+  Restore read fixed, two evidence gaps closed), `axiom:iap-auditor` and `arc-audit-hig` (shared blocker → D180;
+  copy → D181), `arc-audit-accessibility` (0 blockers on code reading; spinner labels → D183),
+  `arc-constitution-review` (0 blockers; D182, D183). **Owed:** the simulator hand walk (Xcode device interaction
+  fails: sessions vanish across agents), the App Review screenshot, Transaction Manager refund and tip
+  (`.consumable` filter from WU-30-A), and D178's cancel proof, which may need a sandbox account on a device.
+- **Next:** WU-30-C. **Release gate (D180):** do not upload a build containing this unit to TestFlight
+  or App Review before WU-30-D, E and F land.
 
 ### WU-30-C ⬜ Tip jar and the cosmetic reward
 

@@ -89,6 +89,12 @@ struct AppDependencies: Sendable {
         )
     }
 
+    /// Builds the Foodge+ view model from these dependencies.
+    @MainActor
+    func makeFoodgePlusViewModel() -> FoodgePlusViewModel {
+        FoodgePlusViewModel(entitlements: entitlements)
+    }
+
     /// The real thing: HealthKit, the on-disk store, the device's own clock and StoreKit.
     ///
     /// `store`, `caseStore` and `localData` share one `PersistenceActor` over the container — it

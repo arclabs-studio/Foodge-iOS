@@ -13,7 +13,8 @@ import StoreKit
 /// It decides nothing about what a record *grants*: it turns each `VerificationResult<Transaction>`
 /// into a ``PurchaseRecord`` and leaves those rules to ``StoreKitEntitlementService``, where a test
 /// can reach them. It does choose which transactions are tip history (`productType ==
-/// .consumable`). No automated test covers this file (D173); it is checked by hand in WU-30-B.
+/// .consumable`), and which StoreKit error is a cancelled Restore (D178). No automated test covers
+/// this file (D173); it is checked by hand in WU-30-B.
 struct StoreKitTransactionSource: TransactionSource {
     func currentEntitlements() async -> [PurchaseRecord] {
         var records: [PurchaseRecord] = []
@@ -45,8 +46,18 @@ struct StoreKitTransactionSource: TransactionSource {
         }
     }
 
+    /// Apple's `AppStore.sync()` page names no errors. A cancel is taken to arrive as
+    /// `StoreKitError.userCancelled`, the one cancel case `StoreKitError` declares. That is not
+    /// documented for `sync()` and still has to be confirmed by hand (D178). Nothing of StoreKit's
+    /// own error leaves this file.
     func sync() async throws {
-        try await AppStore.sync()
+        do {
+            try await AppStore.sync()
+        } catch StoreKitError.userCancelled {
+            throw FoodgeError.restoreCancelled
+        } catch {
+            throw FoodgeError.restoreFailed
+        }
     }
 
     /// The payload is read even when unverified so the service can see it and refuse it; the

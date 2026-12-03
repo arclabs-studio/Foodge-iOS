@@ -12,6 +12,11 @@ import Foundation
 /// A demonstration is a showcase, and what App Review may see, so it shows the paid features. It
 /// holds no transaction source at all, so it cannot reach StoreKit or start a real transaction.
 struct DemonstrationEntitlements: EntitlementProviding {
+    /// No purchase or Restore row in a demonstration: there is no StoreKit behind it (D177).
+    var offersPurchases: Bool {
+        false
+    }
+
     func current() async -> Entitlements {
         Entitlements(features: Set(FoodgeFeature.allCases), tips: [])
     }
