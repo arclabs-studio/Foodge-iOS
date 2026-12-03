@@ -19,10 +19,19 @@
       "familyShareable" : false,
       "internalID" : "62BF09C1",
       "localizations" : [
-
+        {
+          "description" : "Full case file, plant-based dishes and new app icons.",
+          "displayName" : "Foodge+",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Expediente completo, platos vegetales e iconos nuevos.",
+          "displayName" : "Foodge+",
+          "locale" : "es_ES"
+        }
       ],
       "productID" : "com.arclabs.foodge.plus",
-      "referenceName" : "Plus",
+      "referenceName" : "Foodge Plus",
       "type" : "NonConsumable"
     },
     {
@@ -30,10 +39,19 @@
       "familyShareable" : false,
       "internalID" : "9C05F54E",
       "localizations" : [
-
+        {
+          "description" : "Tip the judge. The verdict stays the same.",
+          "displayName" : "A small bribe",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Una propina para el juez. El veredicto no cambia.",
+          "displayName" : "Un pequeño soborno",
+          "locale" : "es_ES"
+        }
       ],
       "productID" : "com.arclabs.foodge.tip.small",
-      "referenceName" : "Small",
+      "referenceName" : "Tip small",
       "type" : "Consumable"
     },
     {
@@ -41,10 +59,19 @@
       "familyShareable" : false,
       "internalID" : "0676DDBD",
       "localizations" : [
-
+        {
+          "description" : "Tip the judge. The verdict stays the same.",
+          "displayName" : "A generous bribe",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Una propina para el juez. El veredicto no cambia.",
+          "displayName" : "Un soborno generoso",
+          "locale" : "es_ES"
+        }
       ],
       "productID" : "com.arclabs.foodge.tip.medium",
-      "referenceName" : "Medium",
+      "referenceName" : "Tip medium",
       "type" : "Consumable"
     },
     {
@@ -52,10 +79,19 @@
       "familyShareable" : false,
       "internalID" : "01C735E9",
       "localizations" : [
-
+        {
+          "description" : "Tip the judge. The verdict stays the same.",
+          "displayName" : "A scandalous bribe",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Una propina para el juez. El veredicto no cambia.",
+          "displayName" : "Un soborno escandaloso",
+          "locale" : "es_ES"
+        }
       ],
       "productID" : "com.arclabs.foodge.tip.large",
-      "referenceName" : "Large",
+      "referenceName" : "Tip large",
       "type" : "Consumable"
     }
   ],

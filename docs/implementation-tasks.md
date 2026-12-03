@@ -210,6 +210,7 @@ Status legend: ⬜ not started · 🟦 in progress · ✅ closed green · 🟥 b
 | D181 | **Two lines of approved copy are narrowed so they claim no more than happens, amending D179.** Restore success when owned: *Foodge+ is on this Apple Account.* / *Foodge+ está en esta cuenta de Apple.* (was *Foodge+ restored.*, untrue when it was already owned before the tap). Disclosure footer: *…never changes how the category is decided.* / *…nunca cambia cómo se decide la categoría.* (was *verdict*: the plant-based pack widens the pool, so it can change which dish appears, D156). | Decided with the owner on 3 Dec 2026 on `axiom:iap-auditor` and `arc-audit-hig` findings. Same rule as D179: say what is known. |
 | D182 | **`FoodgePlusProductSection` is the one Presentation file that imports StoreKit, for `ProductView` alone, narrowing D174's "`StoreKitTransactionSource` is the only file that imports StoreKit".** It holds no logic: no purchase handler, no transaction access; price and Buy are StoreKit's, and completed purchases still reach the app only through `Transaction.updates` in Data. No view model names StoreKit. | Recorded on 3 Dec 2026 on an `arc-constitution-review` finding that the ledger claimed more than the code. `ProductView` is the point of D153 (the storefront's own price, never our copy) and is a SwiftUI view, so it cannot live in Data. |
 | D183 | **The Restore failure line names no cause:** *Restore didn’t finish. Try again.* / *La restauración no terminó. Vuelve a intentarlo.* (was *Couldn’t reach the App Store.*). Both progress spinners — Restore and *Delete local data* — get a VoiceOver label: *Restoring…* / *Restaurando…*, *Deleting…* / *Borrando…*. | Decided with the owner on 3 Dec 2026. `arc-constitution-review`: every non-cancel error maps to `restoreFailed` (D178), so a network cause claimed more than the code knows. `arc-audit-accessibility` (WCAG 4.1.3): a bare `ProgressView` read only "In progress"; the delete row had the same gap, so both change together. |
+| D184 | **`Foodge.storekit` mirrors App Store Connect's product names.** Reference names become App Store Connect's own (*Foodge Plus*, *Tip small*, *Tip medium*, *Tip large*; were *Plus*, *Small*, *Medium*, *Large*), and each product gains the approved `en_US` / `es_ES` display names and descriptions from WU-30-I (*Foodge+*; *A small / generous / scandalous bribe*). No App Store Connect change. | Decided with the owner on 3 Dec 2026, after the WU-30-B walk showed the product card reading *Plus*: with no localizations in the file, `ProductView` falls back to the reference name, so the simulator showed a name no buyer would see. App Store Connect already had tip-prefixed reference names and the approved display names, so aligning the local file was the whole change. Product IDs are permanent and untouched. |
 
 ---
 
@@ -3442,7 +3443,7 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
 
 ### WU-30-B ✅ Foodge+ sheet and Restore
 
-**D153, D155, D156, D176–D183.**
+**D153, D155, D156, D176–D184.**
 
 - **Objective / scope:** a sheet with the feature list (our copy), `ProductView(id:)` and our own
   Restore button calling `AppStore.sync()` (`.storeButton(.visible, for: .restorePurchases)` applies to
@@ -3479,7 +3480,7 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
   any other error *Restore didn't finish…*, so only `StoreKitError.userCancelled` fits. Proved in the Xcode
   environment, not sandbox or production. **Owed elsewhere:** the tip's `.consumable` filter has no UI until
   WU-30-C (a *Medium* tip was bought, 22.04.49); iOS 26 rendering (the preview host renders 27.0 only); the
-  product's display name reads *Plus* (`Foodge.storekit`, and WU-30-I's App Store Connect product).
+  product's display name read *Plus* locally only — fixed by D184 (`Foodge.storekit` now mirrors App Store Connect).
 - **Next:** WU-30-C. **Release gate (D180):** do not upload a build containing this unit to TestFlight
   or App Review before WU-30-D, E and F land.
 
