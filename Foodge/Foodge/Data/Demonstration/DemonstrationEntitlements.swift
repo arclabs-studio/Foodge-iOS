@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// Demonstration mode's entitlements: every Foodge+ feature owned, no tips (D169).
+/// Demonstration mode's entitlements: every Foodge+ feature owned, no bribes (D169).
 ///
 /// A demonstration is a showcase, and what App Review may see, so it shows the paid features. It
 /// holds no transaction source at all, so it cannot reach StoreKit or start a real transaction.
@@ -18,7 +18,7 @@ struct DemonstrationEntitlements: EntitlementProviding {
     }
 
     func current() async -> Entitlements {
-        Entitlements(features: Set(FoodgeFeature.allCases), tips: [])
+        Entitlements(features: Set(FoodgeFeature.allCases), bribes: [])
     }
 
     /// Finishes at once: nothing in a demonstration ever changes what is owned.

@@ -40,43 +40,43 @@ struct StoreProductIDTests {
         let data = try Data(contentsOf: Self.configurationURL)
         let configuration = try JSONDecoder().decode(StoreKitConfiguration.self, from: data)
 
-        // Then — wrong state: a product renamed in one place and not the other, or a tip set up
-        // as non-consumable, which would never reach tip history
+        // Then — wrong state: a product renamed in one place and not the other, or a bribe set up
+        // as non-consumable, which would never reach bribe history
         let declared = Dictionary(uniqueKeysWithValues: configuration.products.map { ($0.productID, $0.type) })
         #expect(declared == [
             StoreProductID.plus: "NonConsumable",
-            StoreProductID.tipSmall: "Consumable",
-            StoreProductID.tipMedium: "Consumable",
-            StoreProductID.tipLarge: "Consumable"
+            StoreProductID.bribeSmall: "Consumable",
+            StoreProductID.bribeMedium: "Consumable",
+            StoreProductID.bribeLarge: "Consumable"
         ])
     }
 
     @Test("The identifiers match the App Store Connect products")
     func identifiersMatchTheStoreCatalogue() {
         #expect(StoreProductID.plus == "com.arclabs.foodge.plus")
-        #expect(StoreProductID.tipSmall == "com.arclabs.foodge.tip.small")
-        #expect(StoreProductID.tipMedium == "com.arclabs.foodge.tip.medium")
-        #expect(StoreProductID.tipLarge == "com.arclabs.foodge.tip.large")
+        #expect(StoreProductID.bribeSmall == "com.arclabs.foodge.tip.small")
+        #expect(StoreProductID.bribeMedium == "com.arclabs.foodge.tip.medium")
+        #expect(StoreProductID.bribeLarge == "com.arclabs.foodge.tip.large")
     }
 
-    @Test("Each tip identifier maps to its tier", arguments: [
-        ("com.arclabs.foodge.tip.small", TipTier.small),
-        ("com.arclabs.foodge.tip.medium", TipTier.medium),
-        ("com.arclabs.foodge.tip.large", TipTier.large)
+    @Test("Each bribe identifier maps to its tier", arguments: [
+        ("com.arclabs.foodge.tip.small", BribeTier.small),
+        ("com.arclabs.foodge.tip.medium", BribeTier.medium),
+        ("com.arclabs.foodge.tip.large", BribeTier.large)
     ])
-    func tipTierMapping(productID: String, tier: TipTier) {
+    func bribeTierMapping(productID: String, tier: BribeTier) {
         // Wrong implementation: swapped or shifted tiers
-        #expect(StoreProductID.tipTier(for: productID) == tier)
+        #expect(StoreProductID.bribeTier(for: productID) == tier)
     }
 
-    @Test("Foodge+ and unknown identifiers are not tips", arguments: [
+    @Test("Foodge+ and unknown identifiers are not bribes", arguments: [
         "com.arclabs.foodge.plus",
         "com.arclabs.foodge.tip",
         "com.arclabs.foodge.tip.huge",
         ""
     ])
-    func nonTipsHaveNoTier(productID: String) {
+    func nonBribesHaveNoTier(productID: String) {
         // Wrong implementation: prefix match on "com.arclabs.foodge" or a default tier
-        #expect(StoreProductID.tipTier(for: productID) == nil)
+        #expect(StoreProductID.bribeTier(for: productID) == nil)
     }
 }

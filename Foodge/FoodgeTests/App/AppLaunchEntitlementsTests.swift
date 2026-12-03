@@ -43,7 +43,7 @@ struct AppLaunchEntitlementsTests {
     ) async {
         let stream = await service.updates()
         await source.push(
-            FixtureTransactionSource.record(id: id, productID: StoreProductID.tipSmall, counter: counter)
+            FixtureTransactionSource.record(id: id, productID: StoreProductID.bribeSmall, counter: counter)
         )
         // Finish precedes broadcast (D174), so the first value proves the record was handled.
         // No listener means no value, and the suite's time limit fails the test.

@@ -12,7 +12,7 @@ protocol TransactionSource: Sendable {
     /// The latest transaction for each non-consumable the person is entitled to.
     func currentEntitlements() async -> [PurchaseRecord]
 
-    /// Every consumable (tip) transaction, finished or not, refunded or not.
+    /// Every consumable (bribe) transaction, finished or not, refunded or not.
     func consumableHistory() async -> [PurchaseRecord]
 
     /// Transactions created or changed while the app runs, plus unfinished ones once at launch.

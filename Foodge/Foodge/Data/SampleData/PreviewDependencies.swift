@@ -239,7 +239,7 @@
         var offersPurchases = true
 
         func current() async -> Entitlements {
-            owned ? Entitlements(features: Set(FoodgeFeature.allCases), tips: []) : .free
+            owned ? Entitlements(features: Set(FoodgeFeature.allCases), bribes: []) : .free
         }
 
         func updates() async -> AsyncStream<Entitlements> {

@@ -31,7 +31,7 @@
         }
       ],
       "productID" : "com.arclabs.foodge.plus",
-      "referenceName" : "Foodge Plus",
+      "referenceName" : "Foodge+",
       "type" : "NonConsumable"
     },
     {
@@ -51,7 +51,7 @@
         }
       ],
       "productID" : "com.arclabs.foodge.tip.small",
-      "referenceName" : "Tip small",
+      "referenceName" : "Bribe small",
       "type" : "Consumable"
     },
     {
@@ -71,7 +71,7 @@
         }
       ],
       "productID" : "com.arclabs.foodge.tip.medium",
-      "referenceName" : "Tip medium",
+      "referenceName" : "Bribe medium",
       "type" : "Consumable"
     },
     {
@@ -91,7 +91,7 @@
         }
       ],
       "productID" : "com.arclabs.foodge.tip.large",
-      "referenceName" : "Tip large",
+      "referenceName" : "Bribe large",
       "type" : "Consumable"
     }
   ],

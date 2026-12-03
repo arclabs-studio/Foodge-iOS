@@ -13,11 +13,11 @@ import Foundation
 /// itself at the next update and there is no stored flag to migrate or tamper with.
 struct Entitlements: Equatable, Sendable {
     let features: Set<FoodgeFeature>
-    /// Tips that still stand, oldest first.
-    let tips: [TipRecord]
+    /// Bribes that still stand, oldest first.
+    let bribes: [BribeRecord]
 
     /// Nothing bought, or everything refunded.
-    static let free = Entitlements(features: [], tips: [])
+    static let free = Entitlements(features: [], bribes: [])
 
     func owns(_ feature: FoodgeFeature) -> Bool {
         features.contains(feature)

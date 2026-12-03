@@ -156,6 +156,6 @@ actor FixtureEntitlementProvider: EntitlementProviding {
 extension Entitlements {
     /// Owns every feature — what owning Foodge+ means.
     static var foodgePlus: Entitlements {
-        Entitlements(features: Set(FoodgeFeature.allCases), tips: [])
+        Entitlements(features: Set(FoodgeFeature.allCases), bribes: [])
     }
 }

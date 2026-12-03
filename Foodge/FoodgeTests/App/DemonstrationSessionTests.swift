@@ -225,7 +225,7 @@ struct DemonstrationSessionTests {
 }
 
 extension DemonstrationSessionTests {
-    @Test("A demonstration session reports every feature owned and no tips")
+    @Test("A demonstration session reports every feature owned and no bribes")
     func aDemonstrationSessionOwnsEveryFeature() async throws {
         // Given a running demonstration
         let (launch, _) = makeSUT()
@@ -238,7 +238,7 @@ extension DemonstrationSessionTests {
 
         // Then — behaviour, not type: the live service over an empty source would report none
         #expect(entitlements.features == Set(FoodgeFeature.allCases))
-        #expect(entitlements.tips.isEmpty)
+        #expect(entitlements.bribes.isEmpty)
     }
 
     /// The factory wires `DemonstrationEntitlements` into every scenario — the wiring, not the

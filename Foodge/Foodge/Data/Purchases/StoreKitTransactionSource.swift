@@ -12,7 +12,7 @@ import StoreKit
 ///
 /// It decides nothing about what a record *grants*: it turns each `VerificationResult<Transaction>`
 /// into a ``PurchaseRecord`` and leaves those rules to ``StoreKitEntitlementService``, where a test
-/// can reach them. It does choose which transactions are tip history (`productType ==
+/// can reach them. It does choose which transactions are bribe history (`productType ==
 /// .consumable`), and which StoreKit error is a cancelled Restore (D178). No automated test covers
 /// this file (D173); it is checked by hand in WU-30-B.
 struct StoreKitTransactionSource: TransactionSource {

@@ -98,7 +98,7 @@ actor StoreKitEntitlementService: EntitlementProviding {
     ///
     /// Apple asks for content to be delivered before `finish()`. Foodge delivers nothing of its
     /// own: what is owned is read back from StoreKit's records, which `finish()` does not remove
-    /// (`currentEntitlements` keeps non-consumables; `Transaction.all` keeps finished tips under
+    /// (`currentEntitlements` keeps non-consumables; `Transaction.all` keeps finished bribes under
     /// `SKIncludeConsumableInAppPurchaseHistory`). Finishing first makes the broadcast the point at
     /// which a record is fully handled.
     private func handle(_ record: PurchaseRecord) async {
@@ -125,19 +125,19 @@ actor StoreKitEntitlementService: EntitlementProviding {
     }
 
     /// The whole entitlement rule. Foodge+ is one non-consumable, so it grants every feature or
-    /// none; a tip counts only while verified and not refunded (D157, D168).
+    /// none; a bribe counts only while verified and not refunded (D157, D168).
     static func derive(owned: [PurchaseRecord], history: [PurchaseRecord], calendar: Calendar) -> Entitlements {
         let ownsPlus = owned.contains { record in
             record.isVerified && record.revocationDate == nil && record.productID == StoreProductID.plus
         }
-        let tips = history
+        let bribes = history
             .filter { $0.isVerified && $0.revocationDate == nil }
             .sorted { $0.purchaseDate < $1.purchaseDate }
             .compactMap { record in
-                StoreProductID.tipTier(for: record.productID).map { tier in
-                    TipRecord(day: calendar.startOfDay(for: record.purchaseDate), tier: tier)
+                StoreProductID.bribeTier(for: record.productID).map { tier in
+                    BribeRecord(day: calendar.startOfDay(for: record.purchaseDate), tier: tier)
                 }
             }
-        return Entitlements(features: ownsPlus ? Set(FoodgeFeature.allCases) : [], tips: tips)
+        return Entitlements(features: ownsPlus ? Set(FoodgeFeature.allCases) : [], bribes: bribes)
     }
 }

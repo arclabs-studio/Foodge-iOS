@@ -98,7 +98,7 @@ struct FoodgePlusViewModelTests {
         // When
         let observing = Task { await sut.observe() }
         await provider.waitUntilSubscribed()
-        await provider.push(Entitlements(features: partial, tips: []))
+        await provider.push(Entitlements(features: partial, bribes: []))
         await provider.finish()
         await observing.value
 

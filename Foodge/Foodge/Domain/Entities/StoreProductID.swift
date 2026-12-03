@@ -14,16 +14,18 @@ import Foundation
 enum StoreProductID {
     /// Foodge+, the one non-consumable (D153).
     static let plus = "com.arclabs.foodge.plus"
-    static let tipSmall = "com.arclabs.foodge.tip.small"
-    static let tipMedium = "com.arclabs.foodge.tip.medium"
-    static let tipLarge = "com.arclabs.foodge.tip.large"
+    /// The bribes. Their identifiers still say `tip`: they were created before the rename (D185),
+    /// and an App Store product identifier can never change.
+    static let bribeSmall = "com.arclabs.foodge.tip.small"
+    static let bribeMedium = "com.arclabs.foodge.tip.medium"
+    static let bribeLarge = "com.arclabs.foodge.tip.large"
 
-    /// The tip a product identifier stands for, or `nil` for anything that is not a tip.
-    static func tipTier(for productID: String) -> TipTier? {
+    /// The bribe a product identifier stands for, or `nil` for anything that is not a bribe.
+    static func bribeTier(for productID: String) -> BribeTier? {
         switch productID {
-        case tipSmall: .small
-        case tipMedium: .medium
-        case tipLarge: .large
+        case bribeSmall: .small
+        case bribeMedium: .medium
+        case bribeLarge: .large
         default: nil
         }
     }
