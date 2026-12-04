@@ -15,6 +15,8 @@ import SwiftUI
 @MainActor
 struct HistoryCaseRow: View {
     let revision: SavedRevision
+    /// The bribe standing for this day, or `nil`. Only whether there is one shows, as the seal.
+    let bribeTier: BribeTier?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -35,6 +37,9 @@ struct HistoryCaseRow: View {
                     // measured there (D134, D145).
                     .foregroundStyle(.appBurgundyMuted)
                 CategoryBadgeView(category: revision.decision.category)
+                if bribeTier != nil {
+                    CourtBenefactorSeal()
+                }
             }
         }
         .padding(.vertical, 4)
@@ -46,7 +51,10 @@ struct HistoryCaseRow: View {
     NavigationStack {
         List {
             NavigationLink(value: HistoryRoute.caseDetail(SampleDecisions.savedCase)) {
-                HistoryCaseRow(revision: SampleDecisions.savedRevision)
+                HistoryCaseRow(revision: SampleDecisions.savedRevision, bribeTier: nil)
+            }
+            NavigationLink(value: HistoryRoute.caseDetail(SampleDecisions.savedCase)) {
+                HistoryCaseRow(revision: SampleDecisions.savedRevision, bribeTier: .small)
             }
         }
     }

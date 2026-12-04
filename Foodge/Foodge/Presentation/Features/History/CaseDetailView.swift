@@ -18,6 +18,8 @@ import SwiftUI
 @MainActor
 struct CaseDetailView: View {
     let savedCase: SavedCase
+    /// The bribe standing for this day, or `nil` — the seal and the stamp, nothing else (D165).
+    let bribeTier: BribeTier?
 
     var body: some View {
         Group {
@@ -47,7 +49,8 @@ struct CaseDetailView: View {
                 category: revision.decision.category,
                 isProvisional: revision.decision.isProvisional,
                 variantID: revision.dishOutcome.variantID,
-                family: revision.dishOutcome.family
+                family: revision.dishOutcome.family,
+                isBribed: bribeTier != nil
             )
 
             CaseReasonsSection(reasonCodes: revision.decision.reasonCodes, createdAt: revision.createdAt)
@@ -73,7 +76,7 @@ struct CaseDetailView: View {
 
 #Preview(traits: .sampleData) {
     NavigationStack {
-        CaseDetailView(savedCase: SampleDecisions.savedCase)
+        CaseDetailView(savedCase: SampleDecisions.savedCase, bribeTier: .large)
     }
     // The root applies it in the app (D135); without it a value renders in `.secondary`.
     .labeledContentStyle(.readableValue)

@@ -135,7 +135,10 @@ actor StoreKitEntitlementService: EntitlementProviding {
             .sorted { $0.purchaseDate < $1.purchaseDate }
             .compactMap { record in
                 StoreProductID.bribeTier(for: record.productID).map { tier in
-                    BribeRecord(day: calendar.startOfDay(for: record.purchaseDate), tier: tier)
+                    BribeRecord(
+                        localDayKey: LocalDayKey.key(for: record.purchaseDate, in: calendar.timeZone),
+                        tier: tier
+                    )
                 }
             }
         return Entitlements(features: ownsPlus ? Set(FoodgeFeature.allCases) : [], bribes: bribes)

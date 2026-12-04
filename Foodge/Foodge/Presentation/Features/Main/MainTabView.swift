@@ -56,7 +56,7 @@ struct MainTabView: View {
             }
 
             Tab("History", systemImage: "clock.arrow.circlepath") {
-                HistoryFlowView(vm: history)
+                HistoryFlowView(vm: history, foodgePlus: foodgePlus)
             }
         }
         // The floating tab bar sits over the content it is scrolled past, so the last rows of a

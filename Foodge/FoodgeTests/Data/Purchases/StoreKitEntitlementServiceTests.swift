@@ -146,9 +146,9 @@ struct StoreKitEntitlementServiceTests {
         // When
         let bribes = await sut.current().bribes
 
-        // Then the day is local midnight of the 29th (oracle: a literal local date), not a UTC day
-        // or the purchase instant — wrong implementation: stores purchaseDate unchanged
-        #expect(bribes == [BribeRecord(day: TestCalendar.date(2026, 3, 29), tier: .small)])
+        // Then the key is the local day (oracle: a literal string), not the UTC day or the instant —
+        // wrong implementation: keys by UTC, which gives "2026-03-28"
+        #expect(bribes == [BribeRecord(localDayKey: "2026-03-29", tier: .small)])
     }
 
     @Test("The injected calendar decides the bribe's day")
@@ -164,8 +164,7 @@ struct StoreKitEntitlementServiceTests {
         )
 
         // Then — wrong implementation: always uses Calendar.current or a fixed Madrid calendar
-        let expectedDay = TestCalendar.date(2026, 3, 28, calendar: utc)
-        #expect(await sut.current().bribes == [BribeRecord(day: expectedDay, tier: .large)])
+        #expect(await sut.current().bribes == [BribeRecord(localDayKey: "2026-03-28", tier: .large)])
     }
 
     @Test("Every bribe product maps to its own tier", arguments: [
@@ -192,7 +191,7 @@ struct StoreKitEntitlementServiceTests {
         ])
 
         // Then only the live bribe remains
-        #expect(await sut.current().bribes == [BribeRecord(day: TestCalendar.date(2026, 10, 2), tier: .small)])
+        #expect(await sut.current().bribes == [BribeRecord(localDayKey: "2026-10-02", tier: .small)])
     }
 
     @Test("An unverified bribe is excluded", .tags(.critical))

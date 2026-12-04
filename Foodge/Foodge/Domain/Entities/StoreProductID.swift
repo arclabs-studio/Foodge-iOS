@@ -29,4 +29,13 @@ enum StoreProductID {
         default: nil
         }
     }
+
+    /// The product a bribe tier is sold as — the inverse of ``bribeTier(for:)``.
+    static func productID(for tier: BribeTier) -> String {
+        switch tier {
+        case .small: bribeSmall
+        case .medium: bribeMedium
+        case .large: bribeLarge
+        }
+    }
 }

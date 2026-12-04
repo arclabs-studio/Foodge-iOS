@@ -7,7 +7,8 @@
 
 import Foundation
 
-/// Whether Foodge+ is owned, whether it can be bought here at all, and what Restore found.
+/// Whether Foodge+ is owned, whether it can be bought here at all, what Restore found, and which
+/// bribes still stand.
 ///
 /// Owned by `MainTabView`, so the value outlives the sheet and the later units that lock features
 /// can present the same sheet without a second purchase state (D176).
@@ -25,6 +26,9 @@ final class FoodgePlusViewModel {
 
     private(set) var ownsPlus = false
     private(set) var restoreState: RestoreState = .idle
+    /// Bribes that still stand, as the last applied value reported them. Decoration only: nothing
+    /// that decides a verdict or a dish reads this (D157, D165).
+    private(set) var bribes: [BribeRecord] = []
     /// `false` in a demonstration: the purchase and Restore rows are not shown at all (D177).
     let offersPurchases: Bool
 
@@ -81,9 +85,22 @@ final class FoodgePlusViewModel {
         restoreState = .idle
     }
 
+    /// The biggest bribe standing for `revision`'s day, or `nil`. A refund drops it at the next
+    /// update, so the stamp, the seal and the reaction go with it (D168).
+    func bribeTier(for revision: SavedRevision) -> BribeTier? {
+        bribes.standingTier(on: revision.localDayKey)
+    }
+
+    /// The jar is offered only where a purchase can be made — never in a demonstration (D169,
+    /// D177) — and only under a verdict that has actually been saved.
+    func showsBribeJar(for revision: SavedRevision?) -> Bool {
+        offersPurchases && revision != nil
+    }
+
     /// Foodge+ is one purchase that grants every feature, so a partial set is not Foodge+.
     private func apply(_ value: Entitlements) {
         applied += 1
         ownsPlus = FoodgeFeature.allCases.allSatisfy(value.owns)
+        bribes = value.bribes
     }
 }

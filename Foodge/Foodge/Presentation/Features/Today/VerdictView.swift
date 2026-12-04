@@ -19,6 +19,9 @@ import SwiftUI
 @MainActor
 struct VerdictView: View {
     @Bindable var vm: TodayViewModel
+    /// Read for decoration only — the jar, its reaction and the "bribe accepted" stamp. Nothing here
+    /// reaches the decision or the dish (D157, D165).
+    let foodgePlus: FoodgePlusViewModel
     /// `false` shows the settled verdict at once — what a preview needs, since a still frame cannot
     /// wait for the reveal.
     var playsReveal = true
@@ -84,12 +87,18 @@ struct VerdictView: View {
     private func content(for display: TodayViewModel.Display) -> some View {
         let category = display.decision.category
         let motion = !reduceMotion
+        let bribeTier = vm.currentRevision.flatMap(foodgePlus.bribeTier(for:))
 
         return ScrollView {
             VStack(spacing: 24) {
                 if phase >= .stamp {
                     VerdictStampSection(category: category, isProvisional: display.decision.isProvisional)
                         .transition(motion ? AnyTransition(StampSlamTransition()) : Self.fade)
+
+                    if bribeTier != nil {
+                        BribeAcceptedStamp()
+                            .transition(Self.fade)
+                    }
                 }
 
                 if case .saveFailed = vm.stage {
@@ -120,6 +129,10 @@ struct VerdictView: View {
                                 Text("Evidence details")
                             }
                             .secondaryAction()
+                        }
+
+                        if foodgePlus.showsBribeJar(for: vm.currentRevision) {
+                            BribeJarCard(tier: bribeTier)
                         }
                     }
                     .transition(motion ? .offset(y: 24).combined(with: .opacity) : Self.fade)
@@ -157,16 +170,46 @@ struct VerdictView: View {
         .makeTodayViewModel()
 
         NavigationStack {
-            VerdictView(vm: vm, playsReveal: false)
+            VerdictView(
+                vm: vm,
+                foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                playsReveal: false
+            )
         }
         .task { await vm.onAppear() }
+    }
+
+    #Preview("Bribed", traits: .sampleData) {
+        @Previewable @State var vm = PreviewDependencies.reopeningSavedCase(
+            decision: VerdictDecision(
+                category: .balanced,
+                basis: .energyBalance(SampleDecisions.moderateAllowance),
+                reasonCodes: [.moderateAllowance],
+                isProvisional: false,
+                ruleVersion: CheatMealAllowanceRule.ruleVersion
+            )
+        )
+        .makeTodayViewModel()
+        @Previewable @State var foodgePlus = PreviewDependencies
+            .foodgePlus(bribes: SampleBribes.onSampleDay(.medium))
+            .makeFoodgePlusViewModel()
+
+        NavigationStack {
+            VerdictView(vm: vm, foodgePlus: foodgePlus, playsReveal: false)
+        }
+        .task { await vm.onAppear() }
+        .task { await foodgePlus.observe() }
     }
 
     #Preview("Save failed", traits: .sampleData) {
         @Previewable @State var vm = PreviewDependencies.savingFails().makeTodayViewModel()
 
         NavigationStack {
-            VerdictView(vm: vm, playsReveal: false)
+            VerdictView(
+                vm: vm,
+                foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                playsReveal: false
+            )
         }
         .task { await vm.requestVerdict() }
     }
