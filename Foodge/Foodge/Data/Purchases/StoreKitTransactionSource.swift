@@ -14,7 +14,7 @@ import StoreKit
 /// into a ``PurchaseRecord`` and leaves those rules to ``StoreKitEntitlementService``, where a test
 /// can reach them. It does choose which transactions are bribe history (`productType ==
 /// .consumable`), and which StoreKit error is a cancelled Restore (D178). No automated test covers
-/// this file (D173); it is checked by hand in WU-30-B.
+/// this file (D173); it is checked by hand: WU-30-B, and `unfinished()` in the WU-30-C walk (D189).
 struct StoreKitTransactionSource: TransactionSource {
     func currentEntitlements() async -> [PurchaseRecord] {
         var records: [PurchaseRecord] = []
@@ -29,6 +29,14 @@ struct StoreKitTransactionSource: TransactionSource {
     func consumableHistory() async -> [PurchaseRecord] {
         var records: [PurchaseRecord] = []
         for await result in Transaction.all where result.unsafePayloadValue.productType == .consumable {
+            records.append(Self.record(from: result))
+        }
+        return records
+    }
+
+    func unfinished() async -> [PurchaseRecord] {
+        var records: [PurchaseRecord] = []
+        for await result in Transaction.unfinished {
             records.append(Self.record(from: result))
         }
         return records

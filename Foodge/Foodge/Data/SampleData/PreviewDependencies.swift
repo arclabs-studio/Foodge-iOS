@@ -255,6 +255,8 @@
                 throw restoreFailure
             }
         }
+
+        func processUnfinished() async {}
     }
 
     /// Reports deletion as done, or refuses it, without a store to empty.

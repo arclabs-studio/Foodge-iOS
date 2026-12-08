@@ -29,6 +29,9 @@ final class FoodgePlusViewModel {
     /// Bribes that still stand, as the last applied value reported them. Decoration only: nothing
     /// that decides a verdict or a dish reads this (D157, D165).
     private(set) var bribes: [BribeRecord] = []
+    /// Set when a purchase started from a StoreKit view failed, so the screen shows
+    /// ``PurchaseFailureAlert``; the alert clears it on dismissal (D189).
+    var isShowingPurchaseFailure = false
     /// `false` in a demonstration: the purchase and Restore rows are not shown at all (D177).
     let offersPurchases: Bool
 
@@ -75,6 +78,30 @@ final class FoodgePlusViewModel {
             restoreState = .idle
         } catch {
             restoreState = .failed(.restoreFailed)
+        }
+    }
+
+    /// Reacts to a purchase started from a StoreKit view (D189).
+    ///
+    /// A completed or pending purchase has the provider finish what StoreKit still holds, then
+    /// reads what is owned — the same guarded read as ``restore()``: if any value is applied while
+    /// the read is in flight, that one stands and this read is dropped; a later change broadcasts
+    /// again. A read made on a cancelled task is dropped too: it may be truncated (D189). A
+    /// pending one usually has nothing to finish yet; checking costs nothing. A cancel is not a
+    /// failure and shows nothing.
+    func purchaseFinished(_ outcome: PurchaseOutcome) async {
+        switch outcome {
+        case .completed, .pending:
+            await entitlements.processUnfinished()
+            let before = applied
+            let value = await entitlements.current()
+            if applied == before, !Task.isCancelled {
+                apply(value)
+            }
+        case .cancelled:
+            break
+        case .failed:
+            isShowingPurchaseFailure = true
         }
     }
 

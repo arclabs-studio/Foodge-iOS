@@ -459,4 +459,112 @@ struct FoodgePlusViewModelTests {
         #expect(sut.restoreState == .idle)
         #expect(!sut.ownsPlus)
     }
+
+    // MARK: Purchases started from a StoreKit view (D189)
+
+    @Test("A completed purchase is processed once and its value is shown without any update", .tags(.critical))
+    func completedPurchaseIsProcessedAndShown() async {
+        // Given current() is free until unfinished transactions are processed, and nothing is pushed
+        let bribe = BribeRecord(localDayKey: "2026-11-20", tier: .small)
+        let owned = Entitlements(features: Set(FoodgeFeature.allCases), bribes: [bribe])
+        let (sut, provider) = makeSUT(provider: FixtureEntitlementProvider(currentAfterPurchase: owned))
+
+        // When
+        await sut.purchaseFinished(.completed)
+
+        // Then — oracle: no observe() and no push, so only the read after processing can have set this
+        #expect(await provider.processUnfinishedCount == 1)
+        #expect(sut.ownsPlus)
+        #expect(sut.bribes == [bribe])
+        #expect(!sut.isShowingPurchaseFailure)
+    }
+
+    @Test("A pending purchase is processed once and shows no failure")
+    func pendingPurchaseIsProcessed() async {
+        // Given
+        let (sut, provider) = makeSUT(provider: FixtureEntitlementProvider(currentAfterPurchase: .foodgePlus))
+
+        // When
+        await sut.purchaseFinished(.pending)
+
+        // Then
+        #expect(await provider.processUnfinishedCount == 1)
+        #expect(!sut.isShowingPurchaseFailure)
+        #expect(sut.ownsPlus)
+    }
+
+    @Test("A cancelled purchase does nothing: no processing, no failure, state unchanged")
+    func cancelledPurchaseDoesNothing() async {
+        // Given a provider that would own Foodge+ if anything were processed
+        let (sut, provider) = makeSUT(provider: FixtureEntitlementProvider(currentAfterPurchase: .foodgePlus))
+
+        // When
+        await sut.purchaseFinished(.cancelled)
+
+        // Then — wrong implementation: treats a back-out as a completion or a failure
+        #expect(await provider.processUnfinishedCount == 0)
+        #expect(await provider.currentReadCount == 0)
+        #expect(!sut.isShowingPurchaseFailure)
+        #expect(!sut.ownsPlus)
+    }
+
+    @Test("A failed purchase raises the failure flag and processes nothing", .tags(.critical))
+    func failedPurchaseRaisesTheFlag() async {
+        // Given
+        let (sut, provider) = makeSUT(provider: FixtureEntitlementProvider(currentAfterPurchase: .foodgePlus))
+        #expect(!sut.isShowingPurchaseFailure)
+
+        // When
+        await sut.purchaseFinished(.failed)
+
+        // Then
+        #expect(sut.isShowingPurchaseFailure)
+        #expect(await provider.processUnfinishedCount == 0)
+        #expect(!sut.ownsPlus)
+    }
+
+    @Test("An update that lands while the post-purchase read is in flight is not overwritten", .tags(.critical))
+    func purchaseReadNeverOverwritesANewerUpdate() async {
+        // Given observing has made its first read, and processing leaves current() free
+        let (sut, provider) = makeSUT()
+        let observing = Task { await sut.observe() }
+        await provider.waitUntilCurrentReads(1)
+
+        // When the post-purchase read of free is held, and meanwhile an update grants Foodge+
+        await provider.holdNextCurrent()
+        let purchasing = Task { await sut.purchaseFinished(.completed) }
+        await provider.waitUntilCurrentIsHeld()
+        await provider.push(.foodgePlus)
+        await provider.finish()
+        await observing.value
+        await provider.releaseHeldCurrent()
+        await purchasing.value
+
+        // Then — oracle: the update arrived after the read began, so it is the newer value
+        #expect(sut.ownsPlus)
+    }
+
+    @Test("A completed purchase reported from a cancelled task applies nothing", .tags(.critical))
+    func cancelledCallerAppliesNothing() async {
+        // Given a provider that would own Foodge+ and a bribe once unfinished transactions are processed
+        let bribe = BribeRecord(localDayKey: "2026-11-20", tier: .small)
+        let owned = Entitlements(features: Set(FoodgeFeature.allCases), bribes: [bribe])
+        let (sut, _) = makeSUT(provider: FixtureEntitlementProvider(currentAfterPurchase: owned))
+
+        // When the caller is already cancelled when it reports the purchase. The task is cancelled
+        // right after creation; the loop waits until the cancel is visible, then calls in.
+        let caller = Task {
+            while !Task.isCancelled {
+                await Task.yield()
+            }
+            await sut.purchaseFinished(.completed)
+        }
+        caller.cancel()
+        await caller.value
+
+        // Then — a read made under cancellation could be truncated, so it is not applied. Wrong
+        // implementation: applies whatever it read. (Whether processing still ran is not pinned.)
+        #expect(!sut.ownsPlus)
+        #expect(sut.bribes.isEmpty)
+    }
 }

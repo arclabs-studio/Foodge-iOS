@@ -65,6 +65,8 @@ claim backed by evidence rather than an assumption. `totalFound: 0` is the evide
   {"targetName": "FoodgeTests", "testIdentifier": "NarrationValidatorTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "OnboardingViewModelTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "PaletteContrastTests"},
+  {"targetName": "FoodgeTests", "testIdentifier": "PurchaseFailureCopyTests"},
+  {"targetName": "FoodgeTests", "testIdentifier": "PurchaseOutcomeTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "RestoreStateMessageTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "SavedRevisionLocalDayKeyTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "SettingsViewModelTests"},
@@ -82,7 +84,7 @@ claim backed by evidence rather than an assumption. `totalFound: 0` is the evide
 ]
 ```
 
-These are **all 52 suites in the target as of WU-30-C** (`BribeCopyLocalizationTests`, `BribeStandingTierTests`, `LocalDayKeyTests` and `SavedRevisionLocalDayKeyTests` added in WU-30-C). Before that, **48 suites as of WU-30-B** (`FoodgePlusViewModelTests` and `RestoreStateMessageTests` added in WU-30-B). Before that, **46 suites as of WU-30-A** (`StoreKitEntitlementServiceTests`, `DemonstrationEntitlementsTests`, `StoreProductIDTests` and `AppLaunchEntitlementsTests` added in WU-30-A; `EnergyAllowanceGaugeTests`, `HistoryMonthTests`, `ShareBandTests` and `SymbolNameTests` had landed earlier without being listed). Before that, the list held **37 suites as of WU-29-D** (`JudgeQuipLocalizationTests` and `JudgeReactionTests` added in WU-29-B, `TodayRevealViewModelTests`, `DinnerCategoryAppearanceTests` and `VerdictRevealTests` in WU-29-D) (`grep -rhoE '^(struct|final class) [A-Za-z]+Tests'`). `TodayAppealViewModelTests` and
+These are **all 54 suites in the target as of WU-30-C** (`BribeCopyLocalizationTests`, `BribeStandingTierTests`, `LocalDayKeyTests`, `SavedRevisionLocalDayKeyTests`, `PurchaseFailureCopyTests` and `PurchaseOutcomeTests` added in WU-30-C). Before that, **48 suites as of WU-30-B** (`FoodgePlusViewModelTests` and `RestoreStateMessageTests` added in WU-30-B). Before that, **46 suites as of WU-30-A** (`StoreKitEntitlementServiceTests`, `DemonstrationEntitlementsTests`, `StoreProductIDTests` and `AppLaunchEntitlementsTests` added in WU-30-A; `EnergyAllowanceGaugeTests`, `HistoryMonthTests`, `ShareBandTests` and `SymbolNameTests` had landed earlier without being listed). Before that, the list held **37 suites as of WU-29-D** (`JudgeQuipLocalizationTests` and `JudgeReactionTests` added in WU-29-B, `TodayRevealViewModelTests`, `DinnerCategoryAppearanceTests` and `VerdictRevealTests` in WU-29-D) (`grep -rhoE '^(struct|final class) [A-Za-z]+Tests'`). `TodayAppealViewModelTests` and
 `IngredientOrderingTests` left with the appeal and the exclusions (D141); `DinnerCategoryRuleTests`
 and `ActivityBaselineCalculatorTests` left with the baseline engine (WU-EB Pass B). Naming any of
 them makes `RunSomeTests` fail on an identifier that no longer exists.

@@ -3107,6 +3107,17 @@
         }
       }
     },
+    "Purchase not completed" : {
+      "comment" : "Alert title when an in-app purchase fails (D189)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Compra no completada"
+          }
+        }
+      }
+    },
     "Quick" : {
       "comment" : "Dinner routine: little time to cook",
       "extractionState" : "stale",
@@ -3710,6 +3721,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "El margen ya está gastado"
+          }
+        }
+      }
+    },
+    "The App Store couldn’t complete the purchase. Try again later." : {
+      "comment" : "Alert message when an in-app purchase fails; claims nothing about a charge (D189)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "El App Store no ha podido completar la compra. Inténtalo más tarde."
           }
         }
       }

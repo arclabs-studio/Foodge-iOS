@@ -26,6 +26,7 @@ actor FixtureEntitlementProvider: EntitlementProviding {
 
     private var restoreError: (any Error)?
     private var currentAfterRestore: Entitlements?
+    private var currentAfterPurchase: Entitlements?
 
     /// Set by ``holdNextCurrent()``: the next read takes its snapshot, then suspends until
     /// ``releaseHeldCurrent()`` — the way a slow read lets an update overtake it.
@@ -38,17 +39,20 @@ actor FixtureEntitlementProvider: EntitlementProviding {
     private(set) var isSubscribed = false
     private(set) var currentReadCount = 0
     private(set) var restoreCount = 0
+    private(set) var processUnfinishedCount = 0
 
     init(
         offersPurchases: Bool = true,
         current: Entitlements = .free,
         restoreError: (any Error)? = nil,
-        currentAfterRestore: Entitlements? = nil
+        currentAfterRestore: Entitlements? = nil,
+        currentAfterPurchase: Entitlements? = nil
     ) {
         self.offersPurchases = offersPurchases
         currentValue = current
         self.restoreError = restoreError
         self.currentAfterRestore = currentAfterRestore
+        self.currentAfterPurchase = currentAfterPurchase
     }
 
     /// What `current()` answers from now on, without any update being emitted.
@@ -149,6 +153,17 @@ actor FixtureEntitlementProvider: EntitlementProviding {
         }
         if let currentAfterRestore {
             currentValue = currentAfterRestore
+        }
+    }
+}
+
+extension FixtureEntitlementProvider {
+    /// Counts the call and switches `current()` to the scripted post-purchase value, if any. Pushes
+    /// nothing on the updates stream: a test that sees the value must have got it from `current()`.
+    func processUnfinished() async {
+        processUnfinishedCount += 1
+        if let currentAfterPurchase {
+            currentValue = currentAfterPurchase
         }
     }
 }

@@ -132,7 +132,7 @@ struct VerdictView: View {
                         }
 
                         if foodgePlus.showsBribeJar(for: vm.currentRevision) {
-                            BribeJarCard(tier: bribeTier)
+                            BribeJarCard(tier: bribeTier, foodgePlus: foodgePlus)
                         }
                     }
                     .transition(motion ? .offset(y: 24).combined(with: .opacity) : Self.fade)

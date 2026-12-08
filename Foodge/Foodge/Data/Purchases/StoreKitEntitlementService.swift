@@ -10,9 +10,12 @@ import Foundation
 /// Derives what the person owns from the App Store's records, and keeps it current.
 ///
 /// Nothing is stored (D161): every answer is read fresh from the ``TransactionSource``, so a
-/// refund takes effect at the next update with no flag to clear (D168).
+/// refund takes effect at the next read with no flag to clear (D168). A live refund reaches a
+/// running app only if StoreKit delivers it as an update; otherwise at the next launch.
 ///
-/// The listener is started once, by `AppLaunch`, and runs for the life of the process. A
+/// A purchase reaches it two ways: as an update, or through ``processUnfinished()`` when a
+/// StoreKit view reports one finished (D189). The listener is started once, by `AppLaunch`, and
+/// runs for the life of the process. A
 /// demonstration session never builds this type, so nothing a demonstration does can reach
 /// StoreKit (D169); the live listener keeps running underneath it.
 actor StoreKitEntitlementService: EntitlementProviding {
@@ -64,6 +67,18 @@ actor StoreKitEntitlementService: EntitlementProviding {
         await broadcast()
     }
 
+    /// Broadcasts even when nothing was unfinished: the purchase may already have been finished by
+    /// the launch sweep, and the caller is waiting on the new value either way (D189).
+    ///
+    /// Runs on the caller's task. If that task is cancelled, nothing is broadcast — StoreKit's
+    /// sequences end early under cancellation, so the value would be a truncated, falsely empty
+    /// one, the same rule as ``stopListening()``. What was finished stays finished.
+    func processUnfinished() async {
+        await finishUnfinished()
+        guard !Task.isCancelled else { return }
+        await broadcast()
+    }
+
     /// Starts handling transaction updates. A second call while listening does nothing, so there
     /// is never more than one subscription to the source's updates.
     ///
@@ -87,10 +102,36 @@ actor StoreKitEntitlementService: EntitlementProviding {
 
     // MARK: - Private
 
+    /// Asks for the updates stream before sweeping, so the subscription is at least requested first
+    /// (the source's task may start iterating a moment later; nothing here proves the order). Then
+    /// sweeps once for what an earlier run left unfinished: one probe relaunch found nothing
+    /// redelivered on `updates`, and Apple's "Getting started with In-App Purchase using StoreKit
+    /// views" sample sweeps `Transaction.unfinished` at startup too (D189).
+    /// Broadcasts after the sweep only if it finished something.
     private func listen() async {
-        for await record in await source.updates() {
+        let updates = await source.updates()
+        if await finishUnfinished() > 0, !Task.isCancelled {
+            await broadcast()
+        }
+        for await record in updates {
             await handle(record)
         }
+    }
+
+    /// Finishes every verified unfinished record, in order, and returns how many. Unverified ones
+    /// are left unfinished and grant nothing (D171).
+    ///
+    /// The actor is reentrant: the launch sweep, ``processUnfinished()`` and an update can each
+    /// reach the same record across a suspension, so one transaction may be finished more than
+    /// once. Nothing here depends on it being finished exactly once.
+    @discardableResult
+    private func finishUnfinished() async -> Int {
+        var finished = 0
+        for record in await source.unfinished() where record.isVerified {
+            await record.finish()
+            finished += 1
+        }
+        return finished
     }
 
     /// Unverified records grant nothing and are left unfinished (D171). A verified one — revoked

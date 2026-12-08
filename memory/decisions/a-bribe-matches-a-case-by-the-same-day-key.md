@@ -26,6 +26,8 @@ would have needed a second notion of "which day".
   the `String` raw value, which would sort `large < medium < small`).
 - **D187** — `BribeJarCard` is the second Presentation file importing StoreKit, for `ProductView`
   only, widening D182. No purchase handler: a completed bribe arrives via `Transaction.updates`.
+  *(Amended by D189: the card now sets `onInAppPurchaseCompletion`; see
+  `troubleshooting/productview-purchases-never-reach-transaction-updates.md`.)*
 - **D188 (known limit, accepted)** — a bribe's key uses the device time zone *when entitlements are
   read*; a case uses its evidence's time zone *when it was decided*. After travel across a date line
   the stamp can land on a neighbouring day. Cosmetic only; fixing it would mean storing a zone per

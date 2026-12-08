@@ -30,4 +30,9 @@ protocol EntitlementProviding: Sendable {
     /// - Throws: ``FoodgeError/restoreCancelled`` when the person cancelled, or
     ///   ``FoodgeError/restoreFailed`` for anything else (D178).
     func restore() async throws
+
+    /// Handles a purchase that just finished in a StoreKit view: finishes every verified
+    /// transaction the App Store is still holding, then reports what is owned through
+    /// ``updates()``. An unverified one is left unfinished and grants nothing (D171, D189).
+    func processUnfinished() async
 }

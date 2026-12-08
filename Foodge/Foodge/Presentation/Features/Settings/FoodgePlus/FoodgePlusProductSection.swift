@@ -11,11 +11,14 @@ import SwiftUI
 /// The product itself: name, price and Buy all come from StoreKit's `ProductView`, never from our
 /// copy, so the price is the storefront's own.
 ///
-/// No `onInAppPurchaseCompletion` handler: without one, a completed purchase arrives through
-/// `Transaction.updates`, where `StoreKitEntitlementService` finishes it and broadcasts, and the
-/// Foodge+ view model picks it up from there.
+/// A finished purchase is turned into a ``PurchaseOutcome`` here and handed to
+/// ``FoodgePlusViewModel``, which has the entitlement service finish it and re-read what is owned.
+/// A live run showed StoreKit views do not reliably deliver to `Transaction.updates` (D189). The
+/// failure alert sits on ``FoodgePlusSheet``, not on this `Section`, so it is attached once.
 @MainActor
 struct FoodgePlusProductSection: View {
+    let vm: FoodgePlusViewModel
+
     var body: some View {
         Section {
             ProductView(id: StoreProductID.plus)
@@ -26,11 +29,16 @@ struct FoodgePlusProductSection: View {
             )
                 .formCaption()
         }
+        .onInAppPurchaseCompletion { _, result in
+            await vm.purchaseFinished(PurchaseOutcome(result))
+        }
     }
 }
 
-#Preview(traits: .sizeThatFitsLayout, .sampleData) {
-    Form {
-        FoodgePlusProductSection()
+#if DEBUG
+    #Preview(traits: .sizeThatFitsLayout, .sampleData) {
+        Form {
+            FoodgePlusProductSection(vm: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel())
+        }
     }
-}
+#endif
