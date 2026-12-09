@@ -80,6 +80,8 @@ enough to be useful cold. A note here links back to its ledger number.
 - [[pescatarian-removed-and-maps-to-omnivore]] — the one deliberate diet relaxation
 - [[entitlement-is-derived-never-persisted]] — no isPlus flag; StoreKit is the source of truth
 - [[free-history-hides-never-deletes]] — the 7-day limit is a read-time filter
+- [[docket-streak-counts-the-ritual-not-food]] — D192/D193: a streak counts verdicts requested; the free window is today + 6
+- [[product-text-follows-the-storefront]] — D191: StoreKit names follow the storefront, not the device language
 - [[widget-reads-a-snapshot-not-the-store]] — the store stays put; the widget gets a figure-free file
 
 ### Troubleshooting
