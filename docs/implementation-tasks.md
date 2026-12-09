@@ -3584,8 +3584,16 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
     read-only, **no renders** (preview host timed out). `arc-verify-ui` ⚠️ partial: es renders of the free,
     all-hidden and owned lists and en AX5 renders of both rows are correct; en / dark / AX5 of the full list
     not rendered — the preview host stopped launching the app (`AppLaunchTimeoutError`).
-  - Still owed before close: re-render after a simulator restart, `arc-audit-accessibility`, owner copy
-    review, the owner's hand walk (plan, Verification 4).
+  - After the Xcode restart (9 Dec, evening): renders, serially — `HistoryListView` #1 es light (12–18 Sep
+    shown, seven days; the locked row is below the fold and a preview cannot scroll), #2 en light (the
+    locked row alone), #3 en dark AX5 (streak "9 days in a row", no locked row; the first snapshot caught
+    `.loading`, the re-render was correct), `CaseFileLockedRow` en dark AX5 (wraps, tile dropped by
+    `SettingsIconLabelStyle` as designed). `arc-audit-accessibility`: 0 BLOCKER, 0 MAJOR, 2 MINOR, no
+    edits — no tap cue at AX sizes once the tile drops (same as every Settings row; a chevron would be an
+    owner design call) and a doc wording nit on `DocketStreakRow`. VoiceOver findings are from code, not a
+    device. Final gate: `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**;
+    `RunAllTests` **623/623**.
+  - Still owed before close: owner copy review, the owner's hand walk (plan, Verification 4).
 - **Next:** WU-30-E / WU-30-F.
 
 ### WU-30-E ⬜ Alternate app icons
