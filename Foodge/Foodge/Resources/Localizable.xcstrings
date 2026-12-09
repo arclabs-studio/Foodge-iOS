@@ -1,6 +1,29 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld days in a row before the judge" : {
+      "comment" : "History, Foodge+: consecutive days with a verdict; counts the ritual, never food (D192)",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld día seguido ante el juez"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld días seguidos ante el juez"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "A bribe never changes the verdict or the dish. The judge just smiles more." : {
       "comment" : "Bribe jar disclosure under the products: the reward is cosmetic (D157)",
       "localizations" : {
@@ -2751,6 +2774,17 @@
         }
       }
     },
+    "Older verdicts are kept. Foodge+ shows them all." : {
+      "comment" : "History: detail under the locked case-file row; older cases are hidden, not deleted",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Los veredictos anteriores se guardan. Foodge+ los muestra todos."
+          }
+        }
+      }
+    },
     "Olive" : {
       "comment" : "Ingredient",
       "extractionState" : "stale",
@@ -2854,6 +2888,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Abre Salud y ve a Compartir → Apps → Foodge para cambiar lo que Foodge puede leer. Hasta entonces, te preguntará cómo ha ido el día."
+          }
+        }
+      }
+    },
+    "Opens Foodge+" : {
+      "comment" : "VoiceOver hint: the History case-file row opens the Foodge+ sheet",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Abre Foodge+"
           }
         }
       }
@@ -3732,6 +3777,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "El App Store no ha podido completar la compra. Inténtalo más tarde."
+          }
+        }
+      }
+    },
+    "The case file" : {
+      "comment" : "History: locked row that opens Foodge+ to show older verdicts",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "El expediente completo"
           }
         }
       }

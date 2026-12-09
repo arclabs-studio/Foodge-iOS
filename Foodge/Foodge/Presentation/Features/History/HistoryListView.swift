@@ -14,6 +14,8 @@ struct HistoryListView: View {
     @Bindable var vm: HistoryViewModel
     /// Read for the "Court benefactor" seal only (D165).
     let foodgePlus: FoodgePlusViewModel
+    /// Opens the Foodge+ sheet from the locked case-file row (D176). The sheet belongs to the flow.
+    let onOpenFoodgePlus: () -> Void
 
     private var loadFailureMessage: LocalizedStringResource {
         "Couldn’t load history"
@@ -44,24 +46,38 @@ struct HistoryListView: View {
                             .foregroundStyle(.appBurgundyMuted)
                     }
                 } else {
-                    // One section per month (WU-29-H), most recent first. No totals and no streaks:
-                    // a count of days eaten is a score, and the voice rules keep scores off food (D118).
-                    List(vm.months) { month in
-                        Section {
-                            ForEach(month.cases, id: \.localDayKey) { savedCase in
-                                if let revision = savedCase.latestRevision {
-                                    NavigationLink(value: HistoryRoute.caseDetail(savedCase)) {
-                                        HistoryCaseRow(
-                                            revision: revision,
-                                            bribeTier: foodgePlus.bribeTier(for: revision)
-                                        )
+                    // The docket streak first, for an owner only (D192): it counts days with a
+                    // verdict, never categories or food, so no total of what was eaten appears. Then
+                    // one section per month (WU-29-H), most recent first, and last the locked row
+                    // when the free window hides older cases (D193).
+                    List {
+                        if let streak = vm.streak {
+                            Section {
+                                DocketStreakRow(days: streak)
+                            }
+                        }
+                        ForEach(vm.months) { month in
+                            Section {
+                                ForEach(month.cases, id: \.localDayKey) { savedCase in
+                                    if let revision = savedCase.latestRevision {
+                                        NavigationLink(value: HistoryRoute.caseDetail(savedCase)) {
+                                            HistoryCaseRow(
+                                                revision: revision,
+                                                bribeTier: foodgePlus.bribeTier(for: revision)
+                                            )
+                                        }
                                     }
                                 }
+                            } header: {
+                                if let firstDay = month.firstDay {
+                                    Text(firstDay, format: HistoryMonth.headerFormat)
+                                        .formCaption()
+                                }
                             }
-                        } header: {
-                            if let firstDay = month.firstDay {
-                                Text(firstDay, format: HistoryMonth.headerFormat)
-                                    .formCaption()
+                        }
+                        if vm.showsCaseFileRow {
+                            Section {
+                                CaseFileLockedRow(action: onOpenFoodgePlus)
                             }
                         }
                     }
@@ -98,17 +114,42 @@ struct HistoryListView: View {
         NavigationStack {
             HistoryListView(
                 vm: PreviewDependencies.all.makeHistoryViewModel(),
-                foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel()
+                foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                onOpenFoodgePlus: {}
             )
         }
     }
 
-    #Preview("Populated", traits: .sampleData) {
+    #Preview("Free, older cases hidden", traits: .sampleData) {
         NavigationStack {
             HistoryListView(
                 vm: PreviewDependencies.historyPopulated.makeHistoryViewModel(),
-                foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel()
+                foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                onOpenFoodgePlus: {}
             )
         }
+    }
+
+    #Preview("Free, every case older", traits: .sampleData) {
+        NavigationStack {
+            HistoryListView(
+                vm: PreviewDependencies.historyOlderThanTheWindow.makeHistoryViewModel(),
+                foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                onOpenFoodgePlus: {}
+            )
+        }
+    }
+
+    #Preview("Owned, with a streak", traits: .sampleData) {
+        @Previewable @State var vm = PreviewDependencies.historyPopulated.makeHistoryViewModel()
+
+        NavigationStack {
+            HistoryListView(
+                vm: vm,
+                foodgePlus: PreviewDependencies.foodgePlus(owned: true).makeFoodgePlusViewModel(),
+                onOpenFoodgePlus: {}
+            )
+        }
+        .onAppear { vm.setCaseFileOwned(true) }
     }
 #endif
