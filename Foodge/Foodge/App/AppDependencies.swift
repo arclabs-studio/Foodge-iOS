@@ -75,7 +75,7 @@ struct AppDependencies: Sendable {
     /// Builds the History view model from these dependencies.
     @MainActor
     func makeHistoryViewModel() -> HistoryViewModel {
-        HistoryViewModel(caseStore: caseStore)
+        HistoryViewModel(caseStore: caseStore, clock: clock)
     }
 
     /// Builds the Settings view model from these dependencies.

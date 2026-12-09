@@ -17,8 +17,16 @@ is new, and it could be built two ways: prune the store, or filter at read time.
 ## Decision (taken with the user, 23 Oct 2026)
 
 Filter at read time. Every case stays in the store. A pure Domain function,
-`HistoryWindow.visible(cases:entitlements:today:calendar:)` (WU-30-D), shows the last 7 local
+`HistoryWindow.apply(_:ownsCaseFile:today:calendar:)` (WU-30-D), shows the last 7 local
 days plus a locked "case file" row on the free tier, and everything for an owner.
+
+**The window (D193, 9 Dec 2026):** today plus the 6 local days before it, in the device
+calendar's time zone. The first day comes from `calendar.date(byAdding: .day, value: -6, …)` on
+the start of today, keyed through `LocalDayKey`; a case is kept when its key is a zero-padded
+`yyyy-MM-dd` that does not sort before it. A key without that shape is hidden on the free tier
+and shown to an owner. The locked row appears only when something is hidden, names no count,
+and opens the Foodge+ sheet. `HistoryViewModel` keeps every fetched case and re-applies the
+window on an ownership change without reading the store again.
 
 ## Why
 

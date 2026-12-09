@@ -48,13 +48,16 @@ claim backed by evidence rather than an assumption. `totalFound: 0` is the evide
   {"targetName": "FoodgeTests", "testIdentifier": "DinnerCategoryAppearanceTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "DishCatalogueTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "DishSelectionTests"},
+  {"targetName": "FoodgeTests", "testIdentifier": "DocketStreakTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "EnergyAllowanceGaugeTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "EvidenceWindowPlannerTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "FoodgePlusViewModelTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "FoundationModelsNarratorTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "HealthEvidenceReaderTests"},
+  {"targetName": "FoodgeTests", "testIdentifier": "HistoryCaseFileStoreTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "HistoryMonthTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "HistoryViewModelTests"},
+  {"targetName": "FoodgeTests", "testIdentifier": "HistoryWindowTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "IntakeEstimateTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "JudgeQuipLocalizationTests"},
   {"targetName": "FoodgeTests", "testIdentifier": "JudgeReactionTests"},
@@ -84,7 +87,7 @@ claim backed by evidence rather than an assumption. `totalFound: 0` is the evide
 ]
 ```
 
-These are **all 54 suites in the target as of WU-30-C** (`BribeCopyLocalizationTests`, `BribeStandingTierTests`, `LocalDayKeyTests`, `SavedRevisionLocalDayKeyTests`, `PurchaseFailureCopyTests` and `PurchaseOutcomeTests` added in WU-30-C). Before that, **48 suites as of WU-30-B** (`FoodgePlusViewModelTests` and `RestoreStateMessageTests` added in WU-30-B). Before that, **46 suites as of WU-30-A** (`StoreKitEntitlementServiceTests`, `DemonstrationEntitlementsTests`, `StoreProductIDTests` and `AppLaunchEntitlementsTests` added in WU-30-A; `EnergyAllowanceGaugeTests`, `HistoryMonthTests`, `ShareBandTests` and `SymbolNameTests` had landed earlier without being listed). Before that, the list held **37 suites as of WU-29-D** (`JudgeQuipLocalizationTests` and `JudgeReactionTests` added in WU-29-B, `TodayRevealViewModelTests`, `DinnerCategoryAppearanceTests` and `VerdictRevealTests` in WU-29-D) (`grep -rhoE '^(struct|final class) [A-Za-z]+Tests'`). `TodayAppealViewModelTests` and
+These are **all 57 suites in the target as of WU-30-D** (`HistoryWindowTests`, `DocketStreakTests` and `HistoryCaseFileStoreTests` added in WU-30-D). Before that, **54 suites as of WU-30-C** (`BribeCopyLocalizationTests`, `BribeStandingTierTests`, `LocalDayKeyTests`, `SavedRevisionLocalDayKeyTests`, `PurchaseFailureCopyTests` and `PurchaseOutcomeTests` added in WU-30-C). Before that, **48 suites as of WU-30-B** (`FoodgePlusViewModelTests` and `RestoreStateMessageTests` added in WU-30-B). Before that, **46 suites as of WU-30-A** (`StoreKitEntitlementServiceTests`, `DemonstrationEntitlementsTests`, `StoreProductIDTests` and `AppLaunchEntitlementsTests` added in WU-30-A; `EnergyAllowanceGaugeTests`, `HistoryMonthTests`, `ShareBandTests` and `SymbolNameTests` had landed earlier without being listed). Before that, the list held **37 suites as of WU-29-D** (`JudgeQuipLocalizationTests` and `JudgeReactionTests` added in WU-29-B, `TodayRevealViewModelTests`, `DinnerCategoryAppearanceTests` and `VerdictRevealTests` in WU-29-D) (`grep -rhoE '^(struct|final class) [A-Za-z]+Tests'`). `TodayAppealViewModelTests` and
 `IngredientOrderingTests` left with the appeal and the exclusions (D141); `DinnerCategoryRuleTests`
 and `ActivityBaselineCalculatorTests` left with the baseline engine (WU-EB Pass B). Naming any of
 them makes `RunSomeTests` fail on an identifier that no longer exists.

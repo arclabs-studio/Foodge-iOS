@@ -218,6 +218,8 @@ Status legend: ⬜ not started · 🟦 in progress · ✅ closed green · 🟥 b
 | D189 | **Purchases from StoreKit views are handled explicitly, amending D182 and D187.** `PurchaseOutcome+StoreKit.swift` becomes a third Presentation file that imports StoreKit, only to map `Product.PurchaseResult` and `StoreKitError` to `PurchaseOutcome`, so the view model stays StoreKit-free. `BribeJarCard` and `FoodgePlusProductSection` add `onInAppPurchaseCompletion`, map StoreKit's result to a plain `PurchaseOutcome` (completed / pending / cancelled / failed; `StoreKitError.userCancelled` counts as cancelled), and hand it to `FoodgePlusViewModel`. A completed or pending outcome calls the new `EntitlementProviding.processUnfinished()`: `Transaction.unfinished` is swept, verified records are finished, unverified ones are left (D171), and the derived value is broadcast. The listener also sweeps `unfinished` once at launch. A failure shows `PurchaseFailureAlert` (*Purchase not completed* / *Compra no completada*; *The App Store couldn’t complete the purchase. Try again later.* / *El App Store no ha podido completar la compra. Inténtalo más tarde.*); a cancel shows nothing. A success whose transaction fails verification also reads as failed and shows the alert, since it grants nothing (owner, 8 Dec 2026). The purchase follow-up runs on SwiftUI's task: if that task is cancelled, `processUnfinished()` does not broadcast and the view model drops its read, because StoreKit's sequences end early under cancellation and the value could be falsely empty (same rule as `stopListening()`). The views still hold no transaction and no view model names StoreKit. | Decided with the owner on 4 Dec 2026, after the WU-30-C walk: a bought bribe and Foodge+ showed only after Restore. Apple documents that StoreKit-view purchases emit on `Transaction.updates` by default, but a probe run on the iPhone 18 Pro simulator (iOS 27.0, `Foodge.storekit`) logged **no** update for a purchase at 20:41:47, and nothing redelivered at launch. Whether sandbox and production behave the same is unknown; this design does not depend on it. Cost: setting the handler replaces StoreKit's own error alert, hence the owner-approved alert copy. Alternative rejected: a custom purchase flow calling `Product.purchase` in Data. It is bigger, and it loses `ProductView`'s storefront price and Buy button (D153). |
 | D190 | **Known limit, deferred: a refund or Ask to Buy approval made while Foodge is open shows only at the next launch, unless StoreKit delivers it on `Transaction.updates`.** The probe behind D189 found `updates` silent for StoreKit-view purchases in the simulator; nothing re-reads ownership on returning to the foreground, so a refunded Foodge+ can stay unlocked until relaunch. | Owner, 8 Dec 2026, on the `axiom:iap-auditor` finding. A sweep and re-read on `scenePhase == .active` is the likely fix; it goes in its own unit after WU-30-C so this one stays scoped to D189. Ask to Buy is off in `Foodge.storekit`, so the pending path has no evidence yet. |
 | D191 | **The bribe products' description is *The judge smiles more. The verdict stays the same.* / *El juez sonríe más. El veredicto no cambia.*, replacing *Tip the judge…* / *Una propina para el juez…*.** Set in App Store Connect on all six `en-US` / `es-ES` localizations of the three bribes and mirrored in `Foodge.storekit` (D184). Names are unchanged. The product's name and description follow the device's **storefront**, not its language (Apple, `Product.displayName` / `description`), so a Spanish UI on a US storefront shows English product text by design; `Foodge.storekit` keeps the USA storefront. | Owner, 9 Dec 2026, closing the WU-30-C owner item. *Tip* contradicted the bribe voice of D185. Updated with `asc iap versions localizations update` and read back: each version still has exactly two localizations, all six carry the new text. The copy echoes the jar's own footer (D157) and states no number. |
+| D192 | **The Foodge+ streak is a docket streak: consecutive local days with a saved verdict, never a count of categories or food.** Owners only (and demonstration mode, D169); shown at the top of History only when it is 2 or more; it ends today, or yesterday when today has no verdict yet; a broken streak shows nothing. **Amends DESIGN.md's History row ("no counts, no streaks") and the 2026-10-13 form-screens note.** | Owner, 9 Dec 2026, planning WU-30-D. D166 sells "the case file with streaks" and the Foodge+ sheet already promises them, but scoring days of *eating* is the guilt framing D118 bans. Counting verdicts requested measures the ritual, not the food. Rejected: dropping streaks (changes approved copy and D166); category streaks (closest to a food score). |
+| D193 | **The free window is today plus the 6 local days before it, in the device calendar's time zone; the locked "case file" row appears only when older cases are actually hidden, and names no count.** Day math goes through the calendar, never `86 400 × n`. A case whose day key cannot be read is hidden on the free tier and shown to an owner. Tapping the row opens the Foodge+ sheet (D176). | Owner, 9 Dec 2026, planning WU-30-D. A lock row shown to a new user with nothing hidden advertises an empty file. An unreadable key cannot be proved to fall inside 7 days; an owner still sees it, so nothing is lost (D155). Case keys use the evidence's time zone, so after travel the edge can shift a day — the same accepted limit as D188. |
 
 ---
 
@@ -3538,6 +3540,7 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
 - **Objective / scope:** `HistoryWindow` as a pure Domain function (free: the last 7 local days plus a
   locked "case file" row; Foodge+: everything); streaks as a pure Domain function. Monthly and yearly
   summaries are deferred to Phase 1. **No store deletion, no schema change.**
+- **Plan:** `docs/migrations/2026-12-09-wu-30-d-case-file.md` (9 Dec 2026; D192 docket streak, D193 window).
 - **Inputs / docs:** `memory/decisions/free-history-hides-never-deletes.md`; skills
   `swift-testing-doctrine`, `swiftui-doctrine`.
 - **Acceptance:** nothing is ever deleted — asserted through `CaseStore` on an in-memory store: the
@@ -3545,7 +3548,52 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
   Foodge+ → free (a test on the pure function alone cannot fail this way); DST-safe day math; after
   a refund only 7 days show, and buying again shows all of them.
 - **Tests / verifier:** as WU-30-B, plus `arc-audit-concurrency` if any new code is async.
-- **Evidence:**
+- **Evidence (9 Dec 2026, in progress — not closed):**
+  - Built: `HistoryWindow` and `DocketStreak` (Domain, Foundation only); `HistoryViewModel` gains the clock,
+    keeps every fetched case, and re-applies the window on `setCaseFileOwned` with no re-fetch (free by
+    default); `HistoryFlowView` relays `ownsPlus` with `.onChange(initial: true)` and owns the Foodge+ sheet;
+    `CaseFileLockedRow` and `DocketStreakRow`. The streak counts only cases with a revision, so it cannot
+    count a day the list does not draw (`arc-constitution-review` finding).
+  - Gate: `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**; `RunAllTests` **622/622**
+    before the review fixes; after them the five History suites plus `UIStringLocalizationTests` ran
+    **46/46** (`arc-verify-ui`). 57 suites in the target (grep).
+  - Tests written first by `arc-test-engineer` (`HistoryWindowTests` 13, `DocketStreakTests` 9,
+    `HistoryViewModelTests` +14, `HistoryCaseFileStoreTests` 1). They were never seen red at runtime before
+    the code existed (compile failures only), so five mutations were run instead, each reverted:
+    86 400 s window math → 3 DST rows fail; `>` at the cutoff → 2 fail; no re-apply in `setCaseFileOwned`
+    → 5 fail; streak without the today-missing rule → 1 fails; streak counting revisionless cases → 1 fails.
+  - **Correction to the acceptance above.** "Nothing is ever deleted" is structural, not tested: `CaseStore`
+    has no delete method and History only calls `allCases()`, so the store-count reads in
+    `HistoryCaseFileStoreTests` cannot fail against today's code. They stay as a guard if a delete seam is
+    ever added. What the integration test does prove: against real saved keys the window shows 7 → 10 → 7.
+  - Evidence gap: the `.onChange(of: ownsPlus, initial: true)` relay has no test; removing it leaves every
+    test green. Covered only by the owned preview and the owner walk. It reads `ownsPlus` (every feature
+    owned), equivalent to owning the case file while Foodge+ is one product.
+  - Existing `HistoryViewModelTests.makeSUT` gained the clock and `ownsCaseFile: Bool = true`, so the
+    pre-existing grouping and reload tests run as an owner; their bodies and oracles are unchanged
+    (`arc-constitution-review`: legitimate adaptation).
+  - Preview sample keys now come from `LocalDayKey` (zero-padded); the old helper wrote `2026-9-18`, which
+    the window hides. `historyPopulated` is now nine consecutive days plus one a month earlier.
+  - Copy: four strings through `StringCatalogEdit`, Spanish `machine_translated` **pending owner review**.
+    English stays flat (the streak shows only at 2 or more, so `one` is unreachable); Spanish has
+    `one`/`other` (the tool dropped `many`).
+  - Audits: `arc-constitution-review` 0 BLOCKER, 1 MAJOR (the overclaim above, fixed by rewording),
+    5 MINOR (revisionless streak — fixed; no-op `.accessibilityElement(children: .combine)` — removed;
+    nested `Result` shadows `Swift.Result` — kept, the plan's name; relay gap — recorded above; stray
+    `generated_images/` — predates this unit, untracked, not committed). `arc-audit-hig` 0 BLOCKER, 0 MAJOR,
+    read-only, **no renders** (preview host timed out). `arc-verify-ui` ⚠️ partial: es renders of the free,
+    all-hidden and owned lists and en AX5 renders of both rows are correct; en / dark / AX5 of the full list
+    not rendered — the preview host stopped launching the app (`AppLaunchTimeoutError`).
+  - After the Xcode restart (9 Dec, evening): renders, serially — `HistoryListView` #1 es light (12–18 Sep
+    shown, seven days; the locked row is below the fold and a preview cannot scroll), #2 en light (the
+    locked row alone), #3 en dark AX5 (streak "9 days in a row", no locked row; the first snapshot caught
+    `.loading`, the re-render was correct), `CaseFileLockedRow` en dark AX5 (wraps, tile dropped by
+    `SettingsIconLabelStyle` as designed). `arc-audit-accessibility`: 0 BLOCKER, 0 MAJOR, 2 MINOR, no
+    edits — no tap cue at AX sizes once the tile drops (same as every Settings row; a chevron would be an
+    owner design call) and a doc wording nit on `DocketStreakRow`. VoiceOver findings are from code, not a
+    device. Final gate: `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**;
+    `RunAllTests` **623/623**.
+  - Still owed before close: owner copy review, the owner's hand walk (plan, Verification 4).
 - **Next:** WU-30-E / WU-30-F.
 
 ### WU-30-E ⬜ Alternate app icons
