@@ -89,10 +89,21 @@
             )
         }
 
-        /// Three days of History — a balanced day, a treat day and a light day — enough variety
-        /// for `HistoryListView` and every `CaseDetailView` outcome to preview from one dependency
-        /// set. The no-match day and the appealed day left with D138/D139: neither outcome exists.
+        /// Nine consecutive days of History ending on the evaluation day — a balanced day, a treat
+        /// day, a light day and balanced days behind them — plus one a month earlier. Enough for
+        /// every `CaseDetailView` outcome, for the free window to hide something, and for an owner's
+        /// docket streak (D192, D193). The no-match day and the appealed day left with D138/D139:
+        /// neither outcome exists.
         static var historyPopulated: AppDependencies {
+            history(HistorySeedCases.all)
+        }
+
+        /// History whose only case is a month old: on the free tier only the locked row shows.
+        static var historyOlderThanTheWindow: AppDependencies {
+            history(HistorySeedCases.olderThanTheWindow)
+        }
+
+        private static func history(_ cases: [SavedCase]) -> AppDependencies {
             let base = make(
                 authorization: PreviewAuthorization(isHealthDataAvailable: true),
                 snapshot: SyntheticScenarios.modestAllowance.snapshot
@@ -101,7 +112,7 @@
                 authorization: base.authorization,
                 evidence: base.evidence,
                 store: base.store,
-                caseStore: PreviewHistoryCaseStore(cases: HistorySeedCases.all),
+                caseStore: PreviewHistoryCaseStore(cases: cases),
                 clock: base.clock,
                 narrator: base.narrator,
                 reminders: base.reminders,
@@ -420,15 +431,14 @@
             cases.sorted { $0.localDayKey > $1.localDayKey }
         }
 
+        /// The real store's key, zero-padded, so the free window reads these cases as it would
+        /// saved ones (D193).
         private static func localDayKey(for evidence: EvidenceSnapshot) -> String {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = TimeZone(identifier: evidence.timeZoneIdentifier) ?? .gmt
-            let components = calendar.dateComponents([.year, .month, .day], from: evidence.evaluatedAt)
-            return "\(components.year ?? 0)-\(components.month ?? 0)-\(components.day ?? 0)"
+            evidence.localDayKey
         }
     }
 
-    /// The four days ``PreviewDependencies/historyPopulated`` seeds, each shifted back from
+    /// The days ``PreviewDependencies/historyPopulated`` seeds, each shifted back from
     /// `SyntheticScenarios.evaluationDate` so every case gets its own local day.
     private enum HistorySeedCases {
         /// Shifts `date` back by `days`, falling back to the unshifted date on the
@@ -581,15 +591,42 @@
             )
         }()
 
-        static var all: [SavedCase] {
-            [dishMatch, treatDay, lightDay, lastMonthDay]
+        /// A balanced day `days` back, filling the run between the light day and the month before, so
+        /// History has more than seven consecutive days: the free window hides some and an owner
+        /// sees a docket streak (D192, D193).
+        static func fillerDay(shiftedByDays days: Int) -> SavedCase {
+            let day = evidence(SyntheticScenarios.modestAllowance, shiftedByDays: days)
+            return SavedCase(
+                localDayKey: localDayKey(for: day),
+                revisions: [
+                    revision(
+                        evidence: day,
+                        decision: decision(category: .balanced, share: 0.27, reasonCode: .moderateAllowance, evidence: day),
+                        dishOutcome: PersistedDishOutcome(
+                            variantID: "dish.riceBowls.tofu",
+                            family: .riceBowls,
+                            alternativeVariantID: nil,
+                            alternativeFamily: nil
+                        )
+                    ),
+                ]
+            )
         }
 
+        /// Nine consecutive days ending on the evaluation day, then one a month earlier.
+        static var all: [SavedCase] {
+            [dishMatch, treatDay, lightDay] + (3 ... 8).map { fillerDay(shiftedByDays: $0) } + [lastMonthDay]
+        }
+
+        /// Only the month-old day: on the free tier every case is outside the window.
+        static var olderThanTheWindow: [SavedCase] {
+            [lastMonthDay]
+        }
+
+        /// The real store's key, zero-padded, so the free window reads these cases as it would
+        /// saved ones (D193).
         private static func localDayKey(for evidence: EvidenceSnapshot) -> String {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = TimeZone(identifier: evidence.timeZoneIdentifier) ?? .gmt
-            let components = calendar.dateComponents([.year, .month, .day], from: evidence.evaluatedAt)
-            return "\(components.year ?? 0)-\(components.month ?? 0)-\(components.day ?? 0)"
+            evidence.localDayKey
         }
     }
 #endif
