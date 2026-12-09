@@ -27,4 +27,7 @@ struct DemonstrationEntitlements: EntitlementProviding {
     }
 
     func restore() async throws {}
+
+    /// Nothing to finish: a demonstration offers no purchase (D169, D177).
+    func processUnfinished() async {}
 }

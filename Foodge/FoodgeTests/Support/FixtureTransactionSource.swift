@@ -29,6 +29,10 @@ actor FinishCounter {
 actor FixtureTransactionSource: TransactionSource {
     private var current: [PurchaseRecord]
     private var history: [PurchaseRecord]
+    /// What `unfinished()` answers. Scripted: unlike StoreKit, a record whose `finish` ran is NOT
+    /// dropped from a later answer, because `finish` is an opaque closure here. A test that sweeps
+    /// twice must script the second answer itself with ``setUnfinished(_:)``.
+    private var unfinishedRecords: [PurchaseRecord]
     private var syncError: (any Error)?
 
     /// One continuation per `updates()` call, so a second listener would receive — and finish —
@@ -45,14 +49,17 @@ actor FixtureTransactionSource: TransactionSource {
 
     private(set) var updatesSubscriptionCount = 0
     private(set) var syncCount = 0
+    private(set) var unfinishedReadCount = 0
 
     init(
         current: [PurchaseRecord] = [],
         history: [PurchaseRecord] = [],
+        unfinished: [PurchaseRecord] = [],
         syncError: (any Error)? = nil
     ) {
         self.current = current
         self.history = history
+        unfinishedRecords = unfinished
         self.syncError = syncError
     }
 
@@ -64,11 +71,16 @@ actor FixtureTransactionSource: TransactionSource {
         history = records
     }
 
+    func setUnfinished(_ records: [PurchaseRecord]) {
+        unfinishedRecords = records
+    }
+
     func setSyncError(_ error: (any Error)?) {
         syncError = error
     }
 
-    /// Delivers a record on the updates stream, as `Transaction.updates` would.
+    /// Delivers a record on the updates stream, as `Transaction.updates` is documented to. A probe
+    /// found StoreKit-view purchases never arrive there (D189), so this models other sources only.
     func push(_ record: PurchaseRecord) {
         guard !subscribers.isEmpty else {
             pending.append(record)
@@ -115,6 +127,11 @@ actor FixtureTransactionSource: TransactionSource {
 
     func consumableHistory() async -> [PurchaseRecord] {
         history
+    }
+
+    func unfinished() async -> [PurchaseRecord] {
+        unfinishedReadCount += 1
+        return unfinishedRecords
     }
 
     func updates() async -> AsyncStream<PurchaseRecord> {

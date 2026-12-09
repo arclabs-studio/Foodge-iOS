@@ -55,7 +55,7 @@ struct TodayFlowView: View {
                 .navigationDestination(for: TodayRoute.self) { route in
                     switch route {
                     case .verdict:
-                        VerdictView(vm: vm)
+                        VerdictView(vm: vm, foodgePlus: foodgePlus)
                     case .evidenceDetails:
                         if let revision = vm.currentRevision {
                             EvidenceDetailsView(revision: revision)

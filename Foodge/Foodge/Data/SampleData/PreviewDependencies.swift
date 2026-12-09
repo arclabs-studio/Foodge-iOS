@@ -121,11 +121,13 @@
         }
 
         /// Settings and the Foodge+ sheet in one purchase state: not owned, owned, a Restore that
-        /// fails, or a demonstration, which offers no purchase at all (D177).
+        /// fails, or a demonstration, which offers no purchase at all (D177). `bribes` are the ones
+        /// still standing, for the jar's reaction, the stamp and the seal (D165).
         static func foodgePlus(
             owned: Bool = false,
             restoreFailure: FoodgeError? = nil,
-            offersPurchases: Bool = true
+            offersPurchases: Bool = true,
+            bribes: [BribeRecord] = []
         ) -> AppDependencies {
             let base = all
             return AppDependencies(
@@ -140,7 +142,8 @@
                 entitlements: PreviewEntitlements(
                     owned: owned,
                     restoreFailure: restoreFailure,
-                    offersPurchases: offersPurchases
+                    offersPurchases: offersPurchases,
+                    bribes: bribes
                 )
             )
         }
@@ -237,9 +240,10 @@
         var owned = false
         var restoreFailure: FoodgeError?
         var offersPurchases = true
+        var bribes: [BribeRecord] = []
 
         func current() async -> Entitlements {
-            owned ? Entitlements(features: Set(FoodgeFeature.allCases), bribes: []) : .free
+            Entitlements(features: owned ? Set(FoodgeFeature.allCases) : [], bribes: bribes)
         }
 
         func updates() async -> AsyncStream<Entitlements> {
@@ -251,6 +255,8 @@
                 throw restoreFailure
             }
         }
+
+        func processUnfinished() async {}
     }
 
     /// Reports deletion as done, or refuses it, without a store to empty.

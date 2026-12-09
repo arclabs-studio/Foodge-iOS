@@ -15,8 +15,12 @@ protocol TransactionSource: Sendable {
     /// Every consumable (bribe) transaction, finished or not, refunded or not.
     func consumableHistory() async -> [PurchaseRecord]
 
-    /// Transactions created or changed while the app runs, plus unfinished ones once at launch.
+    /// Transactions created or changed while the app runs. Not relied on for purchases made in a
+    /// StoreKit view, nor for redelivering unfinished ones at launch (D189).
     func updates() async -> AsyncStream<PurchaseRecord>
+
+    /// Every transaction not yet finished, verified or not.
+    func unfinished() async -> [PurchaseRecord]
 
     /// Re-syncs with the App Store.
     func sync() async throws

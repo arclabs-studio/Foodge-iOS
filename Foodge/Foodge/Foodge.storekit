@@ -40,12 +40,12 @@
       "internalID" : "9C05F54E",
       "localizations" : [
         {
-          "description" : "Tip the judge. The verdict stays the same.",
+          "description" : "The judge smiles more. The verdict stays the same.",
           "displayName" : "A small bribe",
           "locale" : "en_US"
         },
         {
-          "description" : "Una propina para el juez. El veredicto no cambia.",
+          "description" : "El juez sonríe más. El veredicto no cambia.",
           "displayName" : "Un pequeño soborno",
           "locale" : "es_ES"
         }
@@ -60,12 +60,12 @@
       "internalID" : "0676DDBD",
       "localizations" : [
         {
-          "description" : "Tip the judge. The verdict stays the same.",
+          "description" : "The judge smiles more. The verdict stays the same.",
           "displayName" : "A generous bribe",
           "locale" : "en_US"
         },
         {
-          "description" : "Una propina para el juez. El veredicto no cambia.",
+          "description" : "El juez sonríe más. El veredicto no cambia.",
           "displayName" : "Un soborno generoso",
           "locale" : "es_ES"
         }
@@ -80,12 +80,12 @@
       "internalID" : "01C735E9",
       "localizations" : [
         {
-          "description" : "Tip the judge. The verdict stays the same.",
+          "description" : "The judge smiles more. The verdict stays the same.",
           "displayName" : "A scandalous bribe",
           "locale" : "en_US"
         },
         {
-          "description" : "Una propina para el juez. El veredicto no cambia.",
+          "description" : "El juez sonríe más. El veredicto no cambia.",
           "displayName" : "Un soborno escandaloso",
           "locale" : "es_ES"
         }

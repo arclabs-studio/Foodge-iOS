@@ -14,7 +14,7 @@ import SwiftUI
 /// to what the judge already does.
 @MainActor
 struct FoodgePlusSheet: View {
-    let vm: FoodgePlusViewModel
+    @Bindable var vm: FoodgePlusViewModel
 
     @Environment(\.dismiss) private var dismiss
 
@@ -22,7 +22,7 @@ struct FoodgePlusSheet: View {
         NavigationStack {
             Form {
                 FoodgePlusFeaturesSection()
-                FoodgePlusProductSection()
+                FoodgePlusProductSection(vm: vm)
                 Section {
                     RestorePurchasesRow(vm: vm)
                 }
@@ -33,6 +33,7 @@ struct FoodgePlusSheet: View {
                 Button(role: .close) { dismiss() }
             }
         }
+        .purchaseFailureAlert(isPresented: $vm.isShowingPurchaseFailure)
         .onDisappear { vm.clearRestoreResult() }
     }
 }

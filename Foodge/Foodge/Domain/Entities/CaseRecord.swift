@@ -29,6 +29,11 @@ struct SavedRevision: Hashable, Sendable, Identifiable {
     /// ordinary case. The reviewed template is never persisted here; it renders at display time.
     let narrationText: String?
 
+    /// The local day this revision's case is filed under — the key a bribe is matched by (D186).
+    var localDayKey: String {
+        evidence.localDayKey
+    }
+
     /// This revision with `narrationText` replaced — every other field carried over unchanged.
     ///
     /// A `SavedRevision` is let-only on purpose, so a caller holding one replaces it rather than

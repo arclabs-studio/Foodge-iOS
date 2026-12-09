@@ -18,11 +18,17 @@ struct CaseHeroSection: View {
     let isProvisional: Bool
     let variantID: String
     let family: DishFamily
+    /// A bribe stands for this day: the seal and the "bribe accepted" stamp, as on the verdict (D165).
+    let isBribed: Bool
 
     var body: some View {
         Section {
             VStack(spacing: 16) {
                 VerdictStampSection(category: category, isProvisional: isProvisional)
+                if isBribed {
+                    BribeAcceptedStamp()
+                    CourtBenefactorSeal()
+                }
                 DishHeroView(family: family)
                 DishTitleView(variantID: variantID, family: family)
             }
@@ -38,7 +44,8 @@ struct CaseHeroSection: View {
             category: SampleDecisions.balancedVerdict.category,
             isProvisional: SampleDecisions.balancedVerdict.isProvisional,
             variantID: SampleDecisions.dishOutcome.variantID,
-            family: SampleDecisions.dishOutcome.family
+            family: SampleDecisions.dishOutcome.family,
+            isBribed: false
         )
     }
 }
@@ -49,7 +56,8 @@ struct CaseHeroSection: View {
             category: SampleDecisions.treatVerdict.category,
             isProvisional: SampleDecisions.treatVerdict.isProvisional,
             variantID: SampleDecisions.longestNameDishOutcome.variantID,
-            family: SampleDecisions.longestNameDishOutcome.family
+            family: SampleDecisions.longestNameDishOutcome.family,
+            isBribed: true
         )
     }
 }

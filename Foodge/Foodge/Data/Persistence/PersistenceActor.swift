@@ -93,7 +93,7 @@ extension PersistenceActor: CaseStore {
     ///
     /// - Throws: ``FoodgeError/caseCorrupted`` if a stored revision fails to decode.
     func savedCase(matching evidence: EvidenceSnapshot) throws -> SavedCase? {
-        let key = Self.localDayKey(for: evidence)
+        let key = evidence.localDayKey
         let descriptor = FetchDescriptor<DailyCase>(predicate: #Predicate { $0.localDayKey == key })
 
         guard let stored = try modelContext.fetch(descriptor).first else { return nil }
@@ -111,7 +111,7 @@ extension PersistenceActor: CaseStore {
     /// - Throws: ``FoodgeError/saveFailed`` if the write does not complete.
     @discardableResult
     func recordRevision(_ draft: NewRevisionDraft) throws -> SavedRevision {
-        let key = Self.localDayKey(for: draft.evidence)
+        let key = draft.evidence.localDayKey
         let descriptor = FetchDescriptor<DailyCase>(predicate: #Predicate { $0.localDayKey == key })
 
         let dailyCase: DailyCase
@@ -202,31 +202,5 @@ extension PersistenceActor: CaseStore {
                 return nil
             }
         }
-    }
-
-    /// The single place the local-day key is derived, so "what day is this" has one source of
-    /// truth rather than two that could disagree.
-    ///
-    /// Gregorian, in `evidence`'s own time zone — so a case reopened after travel still explains
-    /// itself in the terms it was decided in. Falls back to `.gmt` only if the stored identifier
-    /// is somehow unparseable — documented-unreachable, same idiom as `SyntheticScenarios.date`.
-    private static func localDayKey(for evidence: EvidenceSnapshot) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: evidence.timeZoneIdentifier) ?? .gmt
-
-        let components = calendar.dateComponents([.year, .month, .day], from: evidence.evaluatedAt)
-        let year = zeroPadded(components.year ?? 0, width: 4)
-        let month = zeroPadded(components.month ?? 0, width: 2)
-        let day = zeroPadded(components.day ?? 0, width: 2)
-        return "\(year)-\(month)-\(day)"
-    }
-
-    /// Zero-pads without a locale-sensitive formatter — this key is internal storage, not
-    /// user-facing text, and must never vary with the device's locale. Assumes `value` is
-    /// non-negative, true for every `year`/`month`/`day` component the Gregorian calendar
-    /// produces for a date in this app's lifetime.
-    private static func zeroPadded(_ value: Int, width: Int) -> String {
-        let digits = String(value)
-        return String(repeating: "0", count: max(0, width - digits.count)) + digits
     }
 }

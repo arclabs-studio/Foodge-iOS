@@ -22,9 +22,10 @@ struct StoreKitEntitlementServiceTests {
     private func makeSUT(
         current: [PurchaseRecord] = [],
         history: [PurchaseRecord] = [],
+        unfinished: [PurchaseRecord] = [],
         calendar: Calendar = TestCalendar.madrid
     ) -> (sut: StoreKitEntitlementService, source: FixtureTransactionSource, counter: FinishCounter) {
-        let source = FixtureTransactionSource(current: current, history: history)
+        let source = FixtureTransactionSource(current: current, history: history, unfinished: unfinished)
         let sut = StoreKitEntitlementService(source: source, calendar: calendar)
         return (sut, source, FinishCounter())
     }
@@ -146,9 +147,9 @@ struct StoreKitEntitlementServiceTests {
         // When
         let bribes = await sut.current().bribes
 
-        // Then the day is local midnight of the 29th (oracle: a literal local date), not a UTC day
-        // or the purchase instant — wrong implementation: stores purchaseDate unchanged
-        #expect(bribes == [BribeRecord(day: TestCalendar.date(2026, 3, 29), tier: .small)])
+        // Then the key is the local day (oracle: a literal string), not the UTC day or the instant —
+        // wrong implementation: keys by UTC, which gives "2026-03-28"
+        #expect(bribes == [BribeRecord(localDayKey: "2026-03-29", tier: .small)])
     }
 
     @Test("The injected calendar decides the bribe's day")
@@ -164,8 +165,7 @@ struct StoreKitEntitlementServiceTests {
         )
 
         // Then — wrong implementation: always uses Calendar.current or a fixed Madrid calendar
-        let expectedDay = TestCalendar.date(2026, 3, 28, calendar: utc)
-        #expect(await sut.current().bribes == [BribeRecord(day: expectedDay, tier: .large)])
+        #expect(await sut.current().bribes == [BribeRecord(localDayKey: "2026-03-28", tier: .large)])
     }
 
     @Test("Every bribe product maps to its own tier", arguments: [
@@ -192,7 +192,7 @@ struct StoreKitEntitlementServiceTests {
         ])
 
         // Then only the live bribe remains
-        #expect(await sut.current().bribes == [BribeRecord(day: TestCalendar.date(2026, 10, 2), tier: .small)])
+        #expect(await sut.current().bribes == [BribeRecord(localDayKey: "2026-10-02", tier: .small)])
     }
 
     @Test("An unverified bribe is excluded", .tags(.critical))
@@ -438,5 +438,184 @@ struct StoreKitEntitlementServiceTests {
             try await sut.restore()
         }
         #expect(await source.syncCount == 1)
+    }
+
+    // MARK: - Unfinished transactions (D189)
+
+    /// The broadcast already waiting in `stream`, or `nil`. `processUnfinished()` has broadcast by the
+    /// time it returns, so a present value is read at once; the bounded yield race only lets a
+    /// missing broadcast fail the test instead of stalling it.
+    private func broadcastAlreadySent(_ stream: AsyncStream<Entitlements>) async -> Entitlements? {
+        await withTaskGroup(of: Entitlements?.self) { group in
+            group.addTask {
+                var iterator = stream.makeAsyncIterator()
+                return await iterator.next()
+            }
+            group.addTask {
+                for _ in 0..<20_000 {
+                    await Task.yield()
+                }
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
+    }
+
+    @Test("processUnfinished finishes a verified record once and never an unverified one", .tags(.critical))
+    func processUnfinishedFinishesOnlyVerified() async {
+        // Given the App Store holds an unverified and a verified record, neither finished
+        let counter = FinishCounter()
+        let (sut, source, _) = makeSUT(unfinished: [
+            record("bad", StoreProductID.plus, verified: false, counter: counter),
+            record("good", StoreProductID.bribeSmall, counter: counter)
+        ])
+
+        // When
+        await sut.processUnfinished()
+
+        // Then — wrong implementation: finishes everything (D171), or nothing
+        #expect(await counter.count(for: "good") == 1)
+        #expect(await counter.count(for: "bad") == 0)
+        #expect(await source.unfinishedReadCount == 1)
+    }
+
+    @Test("processUnfinished broadcasts the value derived after finishing", .tags(.critical))
+    func processUnfinishedBroadcastsDerivedValue() async {
+        // Given a purchase that only appears in the history once its record has been finished, and a
+        // subscriber: finish changes what the source reports, as StoreKit's records do
+        let counter = FinishCounter()
+        let (sut, source, _) = makeSUT()
+        let bribe = record("bribe", StoreProductID.bribeMedium, counter: counter)
+        let waiting = PurchaseRecord(
+            productID: bribe.productID,
+            purchaseDate: bribe.purchaseDate,
+            revocationDate: nil,
+            isVerified: true,
+            finish: { await source.setHistory([bribe]) }
+        )
+        await source.setUnfinished([waiting])
+        let stream = await sut.updates()
+
+        // When
+        await sut.processUnfinished()
+        let value = await broadcastAlreadySent(stream)
+
+        // Then — oracle: the literal day and tier of the scripted purchase. The history was empty
+        // until finish ran, so the value can only carry the bribe if the service derived it after
+        // finishing. Wrong implementation: never broadcasts, or derives before finishing
+        #expect(value?.bribes == [BribeRecord(localDayKey: "2026-11-01", tier: .medium)])
+    }
+
+    @Test("processUnfinished called from a cancelled task does not broadcast", .tags(.critical))
+    func processUnfinishedFromCancelledTaskDoesNotBroadcast() async {
+        // Given an owner with a subscriber and one verified unfinished record
+        let counter = FinishCounter()
+        let plus = record("plus", StoreProductID.plus, counter: counter)
+        let (sut, _, _) = makeSUT(current: [plus], unfinished: [plus])
+        let stream = await sut.updates()
+
+        // When the caller is already cancelled when it calls in. The task is cancelled right
+        // after creation; the loop waits until the cancel is visible, then calls in.
+        let caller = Task {
+            while !Task.isCancelled {
+                await Task.yield()
+            }
+            await sut.processUnfinished()
+        }
+        caller.cancel()
+        await caller.value
+
+        // Then nothing was broadcast: StoreKit's sequences end early under cancellation, so the
+        // value derived there could be truncated and falsely empty. Wrong implementation: broadcasts
+        // regardless of the caller's cancellation. (Whether the record is finished is not pinned.)
+        #expect(await broadcastAlreadySent(stream) == nil)
+    }
+
+    @Test("processUnfinished broadcasts even when nothing was unfinished", .tags(.critical))
+    func processUnfinishedBroadcastsWhenEmpty() async {
+        // Given the purchase was already finished elsewhere: owned, nothing left unfinished
+        let counter = FinishCounter()
+        let (sut, _, _) = makeSUT(current: [record("plus", StoreProductID.plus, counter: counter)])
+        let stream = await sut.updates()
+
+        // When
+        await sut.processUnfinished()
+        let value = await broadcastAlreadySent(stream)
+
+        // Then — wrong implementation: broadcasts only when it finished something
+        #expect(value?.features == allFeatures)
+    }
+
+    @Test("startListening sweeps unfinished records at launch: verified once, unverified never", .tags(.integration))
+    func launchSweepFinishesOnlyVerified() async {
+        // Given an unverified record ahead of a verified one in the unfinished list (swept in order,
+        // so the verified one's finish proves the unverified one has been seen)
+        let counter = FinishCounter()
+        let (sut, source, _) = makeSUT(unfinished: [
+            record("bad", StoreProductID.plus, verified: false, counter: counter),
+            record("good", StoreProductID.bribeSmall, counter: counter)
+        ])
+
+        // When the listener starts
+        await sut.startListening()
+        // Bounded, so a missing sweep fails the expectations below instead of hanging.
+        for _ in 0..<20_000 {
+            if await counter.count(for: "good") > 0 { break }
+            await Task.yield()
+        }
+        await sut.stopListening()
+
+        // Then — wrong implementation: no sweep, or finishing the unverified one. The read count
+        // only shows the source had been asked once by the time the sweep finished; a second sweep
+        // that ran later, or after stopListening, is not observed here.
+        #expect(await counter.count(for: "good") == 1)
+        #expect(await counter.count(for: "bad") == 0)
+        #expect(await source.unfinishedReadCount == 1)
+    }
+
+    @Test("The launch sweep broadcasts the derived value once it finished something", .tags(.integration))
+    func launchSweepBroadcastsDerivedValue() async {
+        // Given a Foodge+ purchase that is owned and still unfinished, with a subscriber
+        let counter = FinishCounter()
+        let plus = record("plus", StoreProductID.plus, counter: counter)
+        let (sut, _, _) = makeSUT(current: [plus], unfinished: [plus])
+        let stream = await sut.updates()
+
+        // When the listener starts
+        await sut.startListening()
+        let value = await nextBroadcast(stream)
+        await sut.stopListening()
+
+        // Then — wrong implementation: sweeps without broadcasting
+        #expect(value?.features == allFeatures)
+        #expect(await counter.count(for: "plus") == 1)
+    }
+
+    @Test("The launch sweep broadcasts nothing when there was nothing unfinished", .tags(.integration))
+    func launchSweepWithNothingUnfinishedDoesNotBroadcast() async {
+        // Given an owner with nothing unfinished, and a subscriber
+        let counter = FinishCounter()
+        let (sut, source, _) = makeSUT(current: [record("plus", StoreProductID.plus, counter: counter)])
+        let stream = await sut.updates()
+
+        // When the listener starts and the sweep has read the source (bounded, so a missing sweep
+        // fails below instead of hanging), then gets room to broadcast if it were going to
+        await sut.startListening()
+        for _ in 0..<20_000 {
+            if await source.unfinishedReadCount > 0 { break }
+            await Task.yield()
+        }
+        for _ in 0..<1_000 {
+            await Task.yield()
+        }
+        let value = await broadcastAlreadySent(stream)
+        await sut.stopListening()
+
+        // Then — wrong implementation: broadcasts after every sweep, not only one that finished
+        // something. The window is bounded: a broadcast arriving later than it would be missed
+        #expect(await source.unfinishedReadCount == 1)
+        #expect(value == nil)
     }
 }

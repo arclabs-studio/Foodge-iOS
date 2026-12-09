@@ -12,6 +12,8 @@ import SwiftUI
 @MainActor
 struct HistoryListView: View {
     @Bindable var vm: HistoryViewModel
+    /// Read for the "Court benefactor" seal only (D165).
+    let foodgePlus: FoodgePlusViewModel
 
     private var loadFailureMessage: LocalizedStringResource {
         "Couldn’t load history"
@@ -49,7 +51,10 @@ struct HistoryListView: View {
                             ForEach(month.cases, id: \.localDayKey) { savedCase in
                                 if let revision = savedCase.latestRevision {
                                     NavigationLink(value: HistoryRoute.caseDetail(savedCase)) {
-                                        HistoryCaseRow(revision: revision)
+                                        HistoryCaseRow(
+                                            revision: revision,
+                                            bribeTier: foodgePlus.bribeTier(for: revision)
+                                        )
                                     }
                                 }
                             }
@@ -91,13 +96,19 @@ struct HistoryListView: View {
 #if DEBUG
     #Preview("Empty", traits: .sampleData) {
         NavigationStack {
-            HistoryListView(vm: PreviewDependencies.all.makeHistoryViewModel())
+            HistoryListView(
+                vm: PreviewDependencies.all.makeHistoryViewModel(),
+                foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel()
+            )
         }
     }
 
     #Preview("Populated", traits: .sampleData) {
         NavigationStack {
-            HistoryListView(vm: PreviewDependencies.historyPopulated.makeHistoryViewModel())
+            HistoryListView(
+                vm: PreviewDependencies.historyPopulated.makeHistoryViewModel(),
+                foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel()
+            )
         }
     }
 #endif

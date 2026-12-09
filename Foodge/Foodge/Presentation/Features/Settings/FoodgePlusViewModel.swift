@@ -7,7 +7,8 @@
 
 import Foundation
 
-/// Whether Foodge+ is owned, whether it can be bought here at all, and what Restore found.
+/// Whether Foodge+ is owned, whether it can be bought here at all, what Restore found, and which
+/// bribes still stand.
 ///
 /// Owned by `MainTabView`, so the value outlives the sheet and the later units that lock features
 /// can present the same sheet without a second purchase state (D176).
@@ -25,6 +26,12 @@ final class FoodgePlusViewModel {
 
     private(set) var ownsPlus = false
     private(set) var restoreState: RestoreState = .idle
+    /// Bribes that still stand, as the last applied value reported them. Decoration only: nothing
+    /// that decides a verdict or a dish reads this (D157, D165).
+    private(set) var bribes: [BribeRecord] = []
+    /// Set when a purchase started from a StoreKit view failed, so the screen shows
+    /// ``PurchaseFailureAlert``; the alert clears it on dismissal (D189).
+    var isShowingPurchaseFailure = false
     /// `false` in a demonstration: the purchase and Restore rows are not shown at all (D177).
     let offersPurchases: Bool
 
@@ -74,6 +81,30 @@ final class FoodgePlusViewModel {
         }
     }
 
+    /// Reacts to a purchase started from a StoreKit view (D189).
+    ///
+    /// A completed or pending purchase has the provider finish what StoreKit still holds, then
+    /// reads what is owned — the same guarded read as ``restore()``: if any value is applied while
+    /// the read is in flight, that one stands and this read is dropped; a later change broadcasts
+    /// again. A read made on a cancelled task is dropped too: it may be truncated (D189). A
+    /// pending one usually has nothing to finish yet; checking costs nothing. A cancel is not a
+    /// failure and shows nothing.
+    func purchaseFinished(_ outcome: PurchaseOutcome) async {
+        switch outcome {
+        case .completed, .pending:
+            await entitlements.processUnfinished()
+            let before = applied
+            let value = await entitlements.current()
+            if applied == before, !Task.isCancelled {
+                apply(value)
+            }
+        case .cancelled:
+            break
+        case .failed:
+            isShowingPurchaseFailure = true
+        }
+    }
+
     /// Clears a finished Restore's message when the screen showing it closes, so a later visit does
     /// not show an old answer. A Restore still running is left alone; its answer still arrives.
     func clearRestoreResult() {
@@ -81,9 +112,22 @@ final class FoodgePlusViewModel {
         restoreState = .idle
     }
 
+    /// The biggest bribe standing for `revision`'s day, or `nil`. A refund drops it at the next
+    /// update, so the stamp, the seal and the reaction go with it (D168).
+    func bribeTier(for revision: SavedRevision) -> BribeTier? {
+        bribes.standingTier(on: revision.localDayKey)
+    }
+
+    /// The jar is offered only where a purchase can be made — never in a demonstration (D169,
+    /// D177) — and only under a verdict that has actually been saved.
+    func showsBribeJar(for revision: SavedRevision?) -> Bool {
+        offersPurchases && revision != nil
+    }
+
     /// Foodge+ is one purchase that grants every feature, so a partial set is not Foodge+.
     private func apply(_ value: Entitlements) {
         applied += 1
         ownsPlus = FoodgeFeature.allCases.allSatisfy(value.owns)
+        bribes = value.bribes
     }
 }

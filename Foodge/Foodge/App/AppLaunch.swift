@@ -78,10 +78,10 @@ final class AppLaunch {
     }
 
     /// Starts the transaction listener as early as launch allows, before the store opens. Apple
-    /// delivers unfinished transactions through `Transaction.updates` once, right after launch,
-    /// and asks for the listener to exist from the start. `startListening()` only creates the
-    /// listening task — the subscription happens inside it — and ignores every call after the
-    /// first, so a retry cannot open a second listener.
+    /// asks for the listener to exist from the start; it also sweeps `Transaction.unfinished` once,
+    /// since a probe run found nothing redelivered on `updates` at launch (D189).
+    /// `startListening()` only creates the listening task — the subscription happens inside it —
+    /// and ignores every call after the first, so a retry cannot open a second listener.
     func load() async {
         guard case .loading = state else { return }
 

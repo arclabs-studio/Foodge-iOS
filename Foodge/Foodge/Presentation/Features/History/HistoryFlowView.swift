@@ -14,14 +14,19 @@ import SwiftUI
 @MainActor
 struct HistoryFlowView: View {
     @Bindable var vm: HistoryViewModel
+    /// Read for the seal and the stamp only (D165).
+    let foodgePlus: FoodgePlusViewModel
 
     var body: some View {
         NavigationStack(path: $vm.path) {
-            HistoryListView(vm: vm)
+            HistoryListView(vm: vm, foodgePlus: foodgePlus)
                 .navigationDestination(for: HistoryRoute.self) { route in
                     switch route {
                     case let .caseDetail(savedCase):
-                        CaseDetailView(savedCase: savedCase)
+                        CaseDetailView(
+                            savedCase: savedCase,
+                            bribeTier: savedCase.latestRevision.flatMap(foodgePlus.bribeTier(for:))
+                        )
                     }
                 }
         }
@@ -30,6 +35,9 @@ struct HistoryFlowView: View {
 
 #if DEBUG
     #Preview(traits: .sampleData) {
-        HistoryFlowView(vm: PreviewDependencies.historyPopulated.makeHistoryViewModel())
+        HistoryFlowView(
+            vm: PreviewDependencies.historyPopulated.makeHistoryViewModel(),
+            foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel()
+        )
     }
 #endif
