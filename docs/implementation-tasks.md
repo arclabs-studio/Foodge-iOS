@@ -3548,7 +3548,44 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
   Foodge+ → free (a test on the pure function alone cannot fail this way); DST-safe day math; after
   a refund only 7 days show, and buying again shows all of them.
 - **Tests / verifier:** as WU-30-B, plus `arc-audit-concurrency` if any new code is async.
-- **Evidence:**
+- **Evidence (9 Dec 2026, in progress — not closed):**
+  - Built: `HistoryWindow` and `DocketStreak` (Domain, Foundation only); `HistoryViewModel` gains the clock,
+    keeps every fetched case, and re-applies the window on `setCaseFileOwned` with no re-fetch (free by
+    default); `HistoryFlowView` relays `ownsPlus` with `.onChange(initial: true)` and owns the Foodge+ sheet;
+    `CaseFileLockedRow` and `DocketStreakRow`. The streak counts only cases with a revision, so it cannot
+    count a day the list does not draw (`arc-constitution-review` finding).
+  - Gate: `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**; `RunAllTests` **622/622**
+    before the review fixes; after them the five History suites plus `UIStringLocalizationTests` ran
+    **46/46** (`arc-verify-ui`). 57 suites in the target (grep).
+  - Tests written first by `arc-test-engineer` (`HistoryWindowTests` 13, `DocketStreakTests` 9,
+    `HistoryViewModelTests` +14, `HistoryCaseFileStoreTests` 1). They were never seen red at runtime before
+    the code existed (compile failures only), so five mutations were run instead, each reverted:
+    86 400 s window math → 3 DST rows fail; `>` at the cutoff → 2 fail; no re-apply in `setCaseFileOwned`
+    → 5 fail; streak without the today-missing rule → 1 fails; streak counting revisionless cases → 1 fails.
+  - **Correction to the acceptance above.** "Nothing is ever deleted" is structural, not tested: `CaseStore`
+    has no delete method and History only calls `allCases()`, so the store-count reads in
+    `HistoryCaseFileStoreTests` cannot fail against today's code. They stay as a guard if a delete seam is
+    ever added. What the integration test does prove: against real saved keys the window shows 7 → 10 → 7.
+  - Evidence gap: the `.onChange(of: ownsPlus, initial: true)` relay has no test; removing it leaves every
+    test green. Covered only by the owned preview and the owner walk. It reads `ownsPlus` (every feature
+    owned), equivalent to owning the case file while Foodge+ is one product.
+  - Existing `HistoryViewModelTests.makeSUT` gained the clock and `ownsCaseFile: Bool = true`, so the
+    pre-existing grouping and reload tests run as an owner; their bodies and oracles are unchanged
+    (`arc-constitution-review`: legitimate adaptation).
+  - Preview sample keys now come from `LocalDayKey` (zero-padded); the old helper wrote `2026-9-18`, which
+    the window hides. `historyPopulated` is now nine consecutive days plus one a month earlier.
+  - Copy: four strings through `StringCatalogEdit`, Spanish `machine_translated` **pending owner review**.
+    English stays flat (the streak shows only at 2 or more, so `one` is unreachable); Spanish has
+    `one`/`other` (the tool dropped `many`).
+  - Audits: `arc-constitution-review` 0 BLOCKER, 1 MAJOR (the overclaim above, fixed by rewording),
+    5 MINOR (revisionless streak — fixed; no-op `.accessibilityElement(children: .combine)` — removed;
+    nested `Result` shadows `Swift.Result` — kept, the plan's name; relay gap — recorded above; stray
+    `generated_images/` — predates this unit, untracked, not committed). `arc-audit-hig` 0 BLOCKER, 0 MAJOR,
+    read-only, **no renders** (preview host timed out). `arc-verify-ui` ⚠️ partial: es renders of the free,
+    all-hidden and owned lists and en AX5 renders of both rows are correct; en / dark / AX5 of the full list
+    not rendered — the preview host stopped launching the app (`AppLaunchTimeoutError`).
+  - Still owed before close: re-render after a simulator restart, `arc-audit-accessibility`, owner copy
+    review, the owner's hand walk (plan, Verification 4).
 - **Next:** WU-30-E / WU-30-F.
 
 ### WU-30-E ⬜ Alternate app icons

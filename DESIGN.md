@@ -40,7 +40,7 @@ Today is the centre of the product. It is not a dashboard of unrelated metrics, 
 | Verdict | Category, dish artwork and name, deterministic explanation, optional AI flourish | See alternative · Appeal · Evidence details | deterministic only · narrated · narration failed |
 | Evidence details | Sources, timestamps, tonight's allowance — *Left for dinner* first, with a gauge of the share of today left and the rule's bands — then its components, each labelled recorded or estimated; sleep | Back | complete · partial |
 | Appeal | Craving choice, the compatible option found, the original kept visible | Accept this instead · Keep the original | compatible · no match |
-| History | One case per local day, summarized, under a header per month — no counts, no streaks | Open a case | populated · empty |
+| History | One case per local day, summarized, under a header per month. No counts of food or categories. Free: today plus the 6 days before it, and a locked "case file" row (no count) only when older cases are hidden (D193). Foodge+: every case, plus a docket streak — days in a row with a verdict, shown when 2 or more (D192) | Open a case · open Foodge+ from the locked row | populated · empty · free with hidden cases · all hidden · owned with streak |
 | Case detail | The evidence, rule version, dish and narration used at the time | — | read-only |
 | Settings | Preferences, evening reminder, Health guidance, AI narration toggle, demo mode, delete local data | Each row | — |
 
