@@ -3754,7 +3754,14 @@ ritual and pay out decoration; it never counts food and never reaches the dish**
   no stamp over an unsaved verdict; every new line passes `NarrationValidator` in `en` and `es`.
 - **Tests / verifier:** `arc-test-engineer` first (Domain, then the deck); `foodge-verify`;
   `arc-verify-ui`, `arc-audit-hig`, `arc-audit-accessibility`, `arc-constitution-review`.
-- **Evidence:** —
+- **Evidence (11 Dec 2026, in progress — not closed):**
+  - Step 1 built: `CourtRank` (Domain/Entities) and `CourtStanding` (Domain/UseCases), Foundation only.
+    Rank case names are provisional until the titles are approved.
+  - Red first: `BuildProject` (for testing) failed with only `Cannot find 'CourtRank' / 'CourtStanding'
+    in scope` in `CourtStandingTests.swift`, written by `arc-test-engineer` before the types existed.
+  - Gate after: `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**; `RunAllTests`
+    **677/677**, of which `CourtStandingTests` is **54** result rows (19 test functions).
+  - Not done: steps 2–5; no UI exists yet, so no render, no device walk and no audit agent has run.
 - **Next:** owner approval of rank titles and the new quips (EN + ES) before step 3.
 
 ## Day 21–27 backlog (stubs — expand when the day is taken)
