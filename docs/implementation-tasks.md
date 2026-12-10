@@ -220,6 +220,9 @@ Status legend: ⬜ not started · 🟦 in progress · ✅ closed green · 🟥 b
 | D191 | **The bribe products' description is *The judge smiles more. The verdict stays the same.* / *El juez sonríe más. El veredicto no cambia.*, replacing *Tip the judge…* / *Una propina para el juez…*.** Set in App Store Connect on all six `en-US` / `es-ES` localizations of the three bribes and mirrored in `Foodge.storekit` (D184). Names are unchanged. The product's name and description follow the device's **storefront**, not its language (Apple, `Product.displayName` / `description`), so a Spanish UI on a US storefront shows English product text by design; `Foodge.storekit` keeps the USA storefront. | Owner, 9 Dec 2026, closing the WU-30-C owner item. *Tip* contradicted the bribe voice of D185. Updated with `asc iap versions localizations update` and read back: each version still has exactly two localizations, all six carry the new text. The copy echoes the jar's own footer (D157) and states no number. |
 | D192 | **The Foodge+ streak is a docket streak: consecutive local days with a saved verdict, never a count of categories or food.** Owners only (and demonstration mode, D169); shown at the top of History only when it is 2 or more; it ends today, or yesterday when today has no verdict yet; a broken streak shows nothing. **Amends DESIGN.md's History row ("no counts, no streaks") and the 2026-10-13 form-screens note.** | Owner, 9 Dec 2026, planning WU-30-D. D166 sells "the case file with streaks" and the Foodge+ sheet already promises them, but scoring days of *eating* is the guilt framing D118 bans. Counting verdicts requested measures the ritual, not the food. Rejected: dropping streaks (changes approved copy and D166); category streaks (closest to a food score). |
 | D193 | **The free window is today plus the 6 local days before it, in the device calendar's time zone; the locked "case file" row appears only when older cases are actually hidden, and names no count.** Day math goes through the calendar, never `86 400 × n`. A case whose day key cannot be read is hidden on the free tier and shown to an owner. Tapping the row opens the Foodge+ sheet (D176). | Owner, 9 Dec 2026, planning WU-30-D. A lock row shown to a new user with nothing hidden advertises an empty file. An unreadable key cannot be proved to fall inside 7 days; an owner still sees it, so nothing is lost (D155). Case keys use the evidence's time zone, so after travel the edge can shift a day — the same accepted limit as D188. |
+| D194 | **Court standing is the number of distinct local days with at least one saved revision, and the rank is the highest threshold reached in 1 / 5 / 15 / 30 / 60 / 100.** Free on every tier. Computed over every stored case, never the free window. It never decreases, and nothing is shown or said when a day is missed. It reaches no rule, no `select` and no entitlement, and is never logged. | Owner, 11 Dec 2026, planning WU-32. The streak (D192) is owner-only and resets; a progression that only goes up is the retention hook D159 needs, and gating it hides it from the people it is for. Counting verdicts requested stays on D192's side of the line: the ritual, not the food. Rejected: 1/7/30/100/365 (one promotion in the first month); points or badges by category, intake or reason code (a food or body score, D118); streak freezes and loss-framed reminders. |
+| D195 | **A day's case number is the position of its `localDayKey` among all verdict-day keys, ascending; when it equals a D194 threshold, that day's verdict and its filed case carry a stamp naming the case number and the rank reached.** Derived on read, nothing persisted. **Narrows D193:** the locked case-file row still names no count; the standing and the stamp do, on the free tier too. | Owner, 11 Dec 2026. Cases are only ever created for today and never deleted (D155), so a day's position is stable without storing it and needs no schema change. D193's "no count" was about a lock row advertising an empty file, not about hiding how often someone uses the app from themselves. Case keys use the evidence's time zone, so travel can shift a day — the accepted limit of D188. Rejected: rank title with no numbers (hides how near the next rank is); numbers for Foodge+ only. |
+| D196 | **The deck a tapped judge plays is the quips whose unlock rank the person has reached, in declared order; a judge with no standing plays the 8 starter lines.** Supersedes D146's "the deck is every quip". `JudgeReaction` defaults to the starter deck, so a screen that sets nothing cannot show a locked line. | Owner, 11 Dec 2026. `JudgeReactionTests` uses `JudgeQuip.allCases` as its oracle for a fresh judge's deck; that stops being the rule, so the tests are rewritten **first** by `arc-test-engineer` against this decision — a changed rule, not a test bent to pass. Rejected: leaving the tap deck alone and showing one promotion line per rank (the owner chose the growing deck). Every new line still goes through `NarrationValidator` in both languages (`JudgeQuipLocalizationTests` iterates `allCases`). |
 
 ---
 
@@ -3727,6 +3730,32 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
 | 1 | WU-3x | Foodge+ Lock Screen widgets (needs Q6), extra widget families, Watch complication, Live Activity (low priority) | ⬜ |
 | 2 (days 30–90) | — | Measure against D159's thresholds from App Store Connect Analytics and sales reports only | ⬜ |
 | 3 (day 90) | — | The decision: one of the three outcome branches (D159); "Foodge Chef" reconsidered only as an extra tier (D153) | ⬜ |
+
+## Post-launch — court standing (WU-32)
+
+Gamification, decided and planned on 11 Dec 2026 (D194–D196, plan
+`docs/migrations/2026-12-11-wu-32-court-standing.md`). **The judgement call: a mechanic may count the
+ritual and pay out decoration; it never counts food and never reaches the dish** (D118, D138, D192).
+
+### WU-32 🟦 Court rank, milestone stamps, rank-unlocked quips
+
+**D194, D195, D196.**
+
+- **Objective / scope:** `CourtRank` and `CourtStanding` as pure Domain; a standing row in History and
+  a milestone stamp on the verdict and the filed case, free on every tier; the tap deck grows with
+  rank. **No schema change, no Foodge+ gate, no new control on Today or onboarding, no
+  notifications.** Out: shareable card, monthly recap, wardrobe.
+- **Plan:** `docs/migrations/2026-12-11-wu-32-court-standing.md`.
+- **Inputs / docs:** D118, D119, D146, D192, D193; `DocketStreak` and `BribeAcceptedStamp` as the
+  patterns to follow; skills `swift-testing-doctrine`, `swiftui-doctrine`, `ios-accessibility-wcag`.
+- **Acceptance:** rank and case number match the D194/D195 table at every threshold edge; the
+  standing is the same before and after free-tier gating; a fresh judge and every onboarding judge
+  play exactly the 8 starter lines; a milestone day shows its stamp again when the case is reopened;
+  no stamp over an unsaved verdict; every new line passes `NarrationValidator` in `en` and `es`.
+- **Tests / verifier:** `arc-test-engineer` first (Domain, then the deck); `foodge-verify`;
+  `arc-verify-ui`, `arc-audit-hig`, `arc-audit-accessibility`, `arc-constitution-review`.
+- **Evidence:** —
+- **Next:** owner approval of rank titles and the new quips (EN + ES) before step 3.
 
 ## Day 21–27 backlog (stubs — expand when the day is taken)
 
