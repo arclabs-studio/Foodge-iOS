@@ -3761,8 +3761,21 @@ ritual and pay out decoration; it never counts food and never reaches the dish**
     in scope` in `CourtStandingTests.swift`, written by `arc-test-engineer` before the types existed.
   - Gate after: `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**; `RunAllTests`
     **677/677**, of which `CourtStandingTests` is **54** result rows (19 test functions).
-  - Not done: steps 2–5; no UI exists yet, so no render, no device walk and no audit agent has run.
-- **Next:** owner approval of rank titles and the new quips (EN + ES) before step 3.
+  - Step 2: owner approved the six rank titles and the ten unlocked quips, EN + ES, on 11 Dec 2026
+    (*usted* kept in the two top-rank lines).
+  - Step 3 built (D196): `JudgeQuip` gains ten lines with `unlockRank` and `deck(for:)`; `JudgeReaction`
+    defaults to the starter deck, takes `setDeck(_:)`, and reads from a position kept apart from `taps`.
+    Spanish entered with `StringCatalogEdit`; catalogue diff is 110 insertions, 0 deletions.
+  - Red first: `arc-test-engineer` rewrote `JudgeReactionTests` and added `JudgeQuipDeckTests`; the
+    build failed on the missing cases, `setDeck` and `deck`. One table in `JudgeQuipDeckTests` then
+    failed to type-check inline and was moved to a typed constant — same literals, no expectation changed.
+  - Gate after: `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**; `RunAllTests`
+    **748/748** (first attempt returned "result bundle incomplete"; the retry ran). Result rows:
+    `JudgeReactionTests` 18, `JudgeQuipDeckTests` 27, `JudgeQuipLocalizationTests` 56, `CourtStandingTests` 54.
+  - Untested by design: `setDeck` to an unrelated deck, or growth after a wrap (`JudgeReactionTests` says so).
+  - Not done: steps 4–5. Nothing on screen uses the standing or the larger deck yet, so no render, no
+    device walk and no audit agent has run.
+- **Next:** step 4, Presentation.
 
 ## Day 21–27 backlog (stubs — expand when the day is taken)
 
