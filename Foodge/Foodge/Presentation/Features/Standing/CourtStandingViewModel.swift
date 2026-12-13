@@ -40,8 +40,9 @@ final class CourtStandingViewModel {
     }
 
     /// Reads every saved case and keeps the days that have a verdict — a case with no revision is
-    /// not a verdict requested. A failed read keeps what was there: the standing never goes down,
-    /// so a rank or a stamp must not disappear because the store could not be read.
+    /// not a verdict requested. A failed read keeps what was there: a rank or a stamp must not
+    /// disappear because the store could not be read. Erasing local data rebuilds the tabs, and
+    /// this view model with them, so that reset does not pass through here.
     func load() async {
         guard let cases = try? await caseStore.allCases() else { return }
         verdictDays = Set(cases.filter { $0.latestRevision != nil }.map(\.localDayKey))

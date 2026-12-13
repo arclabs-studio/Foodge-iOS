@@ -9,7 +9,7 @@
 import Foundation
 import Testing
 
-/// The standing reads saved cases and never goes down (D194), and a day's case number is its
+/// The standing reads saved cases and a failed read does not lower it (D194), and a day's case number is its
 /// position among the verdict days, oldest first (D195). Thresholds below are written by hand
 /// from the decision rows: 1 / 5 / 15 / 30 / 60 / 100.
 @Suite("Court standing view model", .tags(.unit, .critical))
@@ -74,6 +74,30 @@ struct CourtStandingViewModelTests {
             ),
             narrationText: nil
         )
+    }
+
+    // MARK: - One day, several revisions
+
+    /// Catches a count of revisions rather than of days, and a list of keys where a set is needed.
+    @Test("Two revisions on one day are one day before the judge")
+    func twoRevisionsOnOneDayCountOnce() async throws {
+        // Given three days, the newest of which was ruled on twice
+        let twice = SavedCase(
+            localDayKey: makeRevision(offset: 0).localDayKey,
+            revisions: [makeRevision(offset: 0), makeRevision(offset: 0)]
+        )
+        try #require(twice.revisions.count == 2)
+        let cases = try [twice, makeCase(offset: 1), makeCase(offset: 2)]
+        let (sut, _) = makeSUT(result: .success(cases))
+
+        // When loaded
+        await sut.load()
+
+        // Then the standing is three days, not four revisions, and the twice-ruled day is still
+        // case number three: no milestone, where a count of four revisions would not change that
+        // but a count of five would have stamped it.
+        #expect(sut.count == 3)
+        #expect(sut.nextThreshold == 5)
     }
 
     // MARK: - Before load

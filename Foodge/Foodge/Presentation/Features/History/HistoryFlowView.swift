@@ -18,7 +18,8 @@ struct HistoryFlowView: View {
     /// the one the locked row opens (D176).
     let foodgePlus: FoodgePlusViewModel
     /// Read for the standing row and a filed case's milestone stamp (D194, D195). The Today flow
-    /// reloads it after each verdict; this flow only reads it.
+    /// reloads it after each verdict; this flow reads it again whenever its own `.task` runs — at
+    /// least once, when History first appears — so a read that failed at launch is retried here.
     let standing: CourtStandingViewModel
 
     @State private var isShowingFoodgePlus = false
@@ -46,6 +47,7 @@ struct HistoryFlowView: View {
         .onChange(of: foodgePlus.ownsPlus, initial: true) { _, owned in
             vm.setCaseFileOwned(owned)
         }
+        .task { await standing.load() }
         .sheet(isPresented: $isShowingFoodgePlus) {
             FoodgePlusSheet(vm: foodgePlus)
         }

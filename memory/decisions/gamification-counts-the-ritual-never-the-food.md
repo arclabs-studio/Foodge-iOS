@@ -14,7 +14,7 @@ Foodge+ only, resets, silent when broken), bribe stamps and 8 tap quips. Six ide
 
 ## Decision (taken with the owner, 11 Dec 2026)
 
-Build **court standing** as WU-32: a rank that only goes up, milestone stamps, and tap quips that
+Build **court standing** as WU-32: a rank that a missed day never lowers, milestone stamps, and tap quips that
 unlock by rank. Free on every tier.
 
 - **D194** — standing = distinct local days with a saved revision; rank = highest threshold reached
@@ -27,10 +27,12 @@ unlock by rank. Free on every tier.
 
 ## Why
 
-- A rank that never drops rewards coming back without punishing a missed day. The streak cannot do
+- A rank that a missed day cannot lower rewards coming back without punishing a missed day. The streak cannot do
   that, and it is owner-only.
 - Free, because the people who most need a reason to return are the ones who have not paid (D159).
-- Cases are created only for today and never deleted (D155), so position is stable without storage.
+- Cases are created only for today, and the free window hides them without deleting them (D155),
+  so position is stable without storage. Erasing local data in Settings is the one reset: it
+  deletes the cases, and the tabs — and the standing — are rebuilt after it.
 
 ## What was rejected, and why it stays rejected
 

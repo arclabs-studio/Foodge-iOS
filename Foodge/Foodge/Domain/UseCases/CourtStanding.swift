@@ -10,7 +10,8 @@ import Foundation
 /// Where a person stands before the judge, from the days they asked for a verdict (D194, D195).
 ///
 /// Like ``DocketStreak`` it counts verdicts requested — the ritual — and never a category or a
-/// dish (D118). Unlike the streak it never goes down: a missed day changes nothing.
+/// dish (D118). Unlike the streak, a missed day changes nothing: the standing only falls when the
+/// saved cases themselves are erased.
 enum CourtStanding {
     /// The highest rank whose threshold `verdictDays` has reached; `nil` before the first verdict.
     static func rank(verdictDays: Int) -> CourtRank? {

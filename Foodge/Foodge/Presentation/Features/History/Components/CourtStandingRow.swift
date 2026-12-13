@@ -10,8 +10,8 @@ import SwiftUI
 /// Where the person stands before the judge: the rank, the days with a verdict, and how far the
 /// next rank is (D194). Informs, never acts.
 ///
-/// It counts verdicts requested, not food, on every tier, and it never goes down — so there is
-/// nothing here to say when a day is missed. At the top rank there is no next threshold and no bar.
+/// It counts verdicts requested, not food, on every tier, and a missed day does not lower it — so
+/// there is nothing here to say when one is. At the top rank there is no next threshold and no bar.
 @MainActor
 struct CourtStandingRow: View {
     let rank: CourtRank

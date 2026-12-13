@@ -9,7 +9,8 @@ import SwiftUI
 
 /// The rank reached on this day, inked on its verdict and its filed case (D195).
 ///
-/// Decoration only: it counts days a verdict was asked for and never changes one. On a milestone
+/// Informs, never acts: it is one VoiceOver element reading the rank and case number, and it counts
+/// days a verdict was asked for without ever changing one. On a milestone
 /// day the case number is the rank's threshold, so the rank alone is enough to draw it. Tilted the
 /// other way from `BribeAcceptedStamp` so the two read as separate stamps on the same case.
 /// `appOnBurgundy` on `appBurgundy` is a measured pair (`PaletteContrastTests`).
@@ -17,8 +18,17 @@ import SwiftUI
 struct CourtMilestoneStamp: View {
     let rank: CourtRank
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        Label {
+        // At accessibility sizes the rosette stacks above the text so the title gets the stamp's whole
+        // width; beside it, the longest Spanish title breaks mid-word ("SECRETA-RÍA").
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 8))
+        layout {
+            Image(systemName: "rosette")
+                .accessibilityHidden(true)
             VStack(spacing: 2) {
                 Text(rank.title)
                     .textCase(.uppercase)
@@ -28,9 +38,6 @@ struct CourtMilestoneStamp: View {
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: "rosette")
-                .accessibilityHidden(true)
         }
         .foregroundStyle(.appOnBurgundy)
         .padding(.horizontal, 14)

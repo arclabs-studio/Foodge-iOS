@@ -10,7 +10,8 @@ import Foundation
 /// A person's standing before the judge: six ranks, climbed by days with a saved verdict (D194).
 ///
 /// The raw value is the position on the ladder. A rank is decoration — it reaches no rule, no dish
-/// and no entitlement — and it only ever goes up, because a case is never deleted (D155).
+/// and no entitlement — and it only goes up: the free window hides cases without deleting them
+/// (D155), so the one thing that resets it is the person erasing their local data.
 enum CourtRank: Int, CaseIterable, Comparable, Sendable {
     case firstHearing = 1
     case courtRegular

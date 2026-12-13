@@ -161,15 +161,17 @@ struct HistoryListView: View {
 
     #Preview("Owned, with a streak", traits: .sampleData) {
         @Previewable @State var vm = PreviewDependencies.historyPopulated.makeHistoryViewModel()
+        @Previewable @State var standing = PreviewDependencies.historyPopulated.makeCourtStandingViewModel()
 
         NavigationStack {
             HistoryListView(
                 vm: vm,
                 foodgePlus: PreviewDependencies.foodgePlus(owned: true).makeFoodgePlusViewModel(),
-                standing: PreviewDependencies.historyPopulated.makeCourtStandingViewModel(),
+                standing: standing,
                 onOpenFoodgePlus: {}
             )
         }
         .onAppear { vm.setCaseFileOwned(true) }
+        .task { await standing.load() }
     }
 #endif

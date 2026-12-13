@@ -384,11 +384,10 @@
             return [seeded]
         }
 
+        /// The real store's key, zero-padded: the case is then filed under the same key its
+        /// revision reports, which is what the milestone stamp matches on (D195).
         private static func localDayKey(for evidence: EvidenceSnapshot) -> String {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = TimeZone(identifier: evidence.timeZoneIdentifier) ?? .gmt
-            let components = calendar.dateComponents([.year, .month, .day], from: evidence.evaluatedAt)
-            return "\(components.year ?? 0)-\(components.month ?? 0)-\(components.day ?? 0)"
+            evidence.localDayKey
         }
     }
 

@@ -192,6 +192,28 @@ struct JudgeReactionTests {
         }
     }
 
+    // MARK: - A deck that is not the old one grown
+
+    @Test("A new deck that would replay the line on screen skips to the one after it")
+    func aReorderedDeckDoesNotRepeatTheLineShowing() throws {
+        // Given a judge on a two-line deck that has just shown its first line
+        let sut = makeSUT()
+        sut.setDeck([.orderInTheKitchen, .noBribes])
+        let first = try #require(tapShown(sut, 1).first)
+        try #require(first == .orderInTheKitchen)
+
+        // When it is handed the same two lines the other way round, so the next position in the
+        // walk now holds the line already on screen
+        sut.setDeck([.noBribes, .orderInTheKitchen])
+        let next = try #require(tapShown(sut, 1).first)
+
+        // Then the tap shows the other line and still counts once. Catches a walk that reads the
+        // next position without looking at what is showing — the only test here that fails when
+        // the repeat guard in `tap()` is removed, because a grown deck never needs it.
+        #expect(next == .noBribes, "the tap after the new deck showed \(next) again")
+        #expect(sut.taps == 2)
+    }
+
     // MARK: - Empty deck
 
     @Test("An empty deck on a fresh judge is ignored and the starters keep playing")

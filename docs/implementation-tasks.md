@@ -220,7 +220,7 @@ Status legend: ⬜ not started · 🟦 in progress · ✅ closed green · 🟥 b
 | D191 | **The bribe products' description is *The judge smiles more. The verdict stays the same.* / *El juez sonríe más. El veredicto no cambia.*, replacing *Tip the judge…* / *Una propina para el juez…*.** Set in App Store Connect on all six `en-US` / `es-ES` localizations of the three bribes and mirrored in `Foodge.storekit` (D184). Names are unchanged. The product's name and description follow the device's **storefront**, not its language (Apple, `Product.displayName` / `description`), so a Spanish UI on a US storefront shows English product text by design; `Foodge.storekit` keeps the USA storefront. | Owner, 9 Dec 2026, closing the WU-30-C owner item. *Tip* contradicted the bribe voice of D185. Updated with `asc iap versions localizations update` and read back: each version still has exactly two localizations, all six carry the new text. The copy echoes the jar's own footer (D157) and states no number. |
 | D192 | **The Foodge+ streak is a docket streak: consecutive local days with a saved verdict, never a count of categories or food.** Owners only (and demonstration mode, D169); shown at the top of History only when it is 2 or more; it ends today, or yesterday when today has no verdict yet; a broken streak shows nothing. **Amends DESIGN.md's History row ("no counts, no streaks") and the 2026-10-13 form-screens note.** | Owner, 9 Dec 2026, planning WU-30-D. D166 sells "the case file with streaks" and the Foodge+ sheet already promises them, but scoring days of *eating* is the guilt framing D118 bans. Counting verdicts requested measures the ritual, not the food. Rejected: dropping streaks (changes approved copy and D166); category streaks (closest to a food score). |
 | D193 | **The free window is today plus the 6 local days before it, in the device calendar's time zone; the locked "case file" row appears only when older cases are actually hidden, and names no count.** Day math goes through the calendar, never `86 400 × n`. A case whose day key cannot be read is hidden on the free tier and shown to an owner. Tapping the row opens the Foodge+ sheet (D176). | Owner, 9 Dec 2026, planning WU-30-D. A lock row shown to a new user with nothing hidden advertises an empty file. An unreadable key cannot be proved to fall inside 7 days; an owner still sees it, so nothing is lost (D155). Case keys use the evidence's time zone, so after travel the edge can shift a day — the same accepted limit as D188. |
-| D194 | **Court standing is the number of distinct local days with at least one saved revision, and the rank is the highest threshold reached in 1 / 5 / 15 / 30 / 60 / 100.** Free on every tier. Computed over every stored case, never the free window. It never decreases, and nothing is shown or said when a day is missed. It reaches no rule, no `select` and no entitlement, and is never logged. | Owner, 11 Dec 2026, planning WU-32. The streak (D192) is owner-only and resets; a progression that only goes up is the retention hook D159 needs, and gating it hides it from the people it is for. Counting verdicts requested stays on D192's side of the line: the ritual, not the food. Rejected: 1/7/30/100/365 (one promotion in the first month); points or badges by category, intake or reason code (a food or body score, D118); streak freezes and loss-framed reminders. |
+| D194 | **Court standing is the number of distinct local days with at least one saved revision, and the rank is the highest threshold reached in 1 / 5 / 15 / 30 / 60 / 100.** Free on every tier. Computed over every stored case, never the free window. A missed day never lowers it and nothing is shown or said when one is; the only thing that resets it is the person erasing their local data, which empties the cases it is counted from. It reaches no rule, no `select` and no entitlement, and is never logged. | Owner, 11 Dec 2026, planning WU-32. The streak (D192) is owner-only and resets; a progression that only goes up is the retention hook D159 needs, and gating it hides it from the people it is for. Counting verdicts requested stays on D192's side of the line: the ritual, not the food. Rejected: 1/7/30/100/365 (one promotion in the first month); points or badges by category, intake or reason code (a food or body score, D118); streak freezes and loss-framed reminders. |
 | D195 | **A day's case number is the position of its `localDayKey` among all verdict-day keys, ascending; when it equals a D194 threshold, that day's verdict and its filed case carry a stamp naming the case number and the rank reached.** Derived on read, nothing persisted. **Narrows D193:** the locked case-file row still names no count; the standing and the stamp do, on the free tier too. | Owner, 11 Dec 2026. Cases are only ever created for today and never deleted (D155), so a day's position is stable without storing it and needs no schema change. D193's "no count" was about a lock row advertising an empty file, not about hiding how often someone uses the app from themselves. Case keys use the evidence's time zone, so travel can shift a day — the accepted limit of D188. Rejected: rank title with no numbers (hides how near the next rank is); numbers for Foodge+ only. |
 | D196 | **The deck a tapped judge plays is the quips whose unlock rank the person has reached, in declared order; a judge with no standing plays the 8 starter lines.** Supersedes D146's "the deck is every quip". `JudgeReaction` defaults to the starter deck, so a screen that sets nothing cannot show a locked line. | Owner, 11 Dec 2026. `JudgeReactionTests` uses `JudgeQuip.allCases` as its oracle for a fresh judge's deck; that stops being the rule, so the tests are rewritten **first** by `arc-test-engineer` against this decision — a changed rule, not a test bent to pass. Rejected: leaving the tap deck alone and showing one promotion line per rank (the owner chose the growing deck). Every new line still goes through `NarrationValidator` in both languages (`JudgeQuipLocalizationTests` iterates `allCases`). |
 
@@ -3756,7 +3756,7 @@ ritual and pay out decoration; it never counts food and never reaches the dish**
   `arc-verify-ui`, `arc-audit-hig`, `arc-audit-accessibility`, `arc-constitution-review`.
 - **Evidence (11 Dec 2026, in progress — not closed):**
   - Step 1 built: `CourtRank` (Domain/Entities) and `CourtStanding` (Domain/UseCases), Foundation only.
-    Rank case names are provisional until the titles are approved.
+    Rank case names were provisional at that commit; the titles were approved the same day.
   - Red first: `BuildProject` (for testing) failed with only `Cannot find 'CourtRank' / 'CourtStanding'
     in scope` in `CourtStandingTests.swift`, written by `arc-test-engineer` before the types existed.
   - Gate after: `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**; `RunAllTests`
@@ -3765,7 +3765,7 @@ ritual and pay out decoration; it never counts food and never reaches the dish**
     (*usted* kept in the two top-rank lines).
   - Step 3 built (D196): `JudgeQuip` gains ten lines with `unlockRank` and `deck(for:)`; `JudgeReaction`
     defaults to the starter deck, takes `setDeck(_:)`, and reads from a position kept apart from `taps`.
-    Spanish entered with `StringCatalogEdit`; catalogue diff is 110 insertions, 0 deletions.
+    Spanish entered with `StringCatalogEdit`; the catalogue diff at that commit was 110 insertions, 0 deletions.
   - Red first: `arc-test-engineer` rewrote `JudgeReactionTests` and added `JudgeQuipDeckTests`; the
     build failed on the missing cases, `setDeck` and `deck`. One table in `JudgeQuipDeckTests` then
     failed to type-check inline and was moved to a typed constant — same literals, no expectation changed.
@@ -3773,9 +3773,43 @@ ritual and pay out decoration; it never counts food and never reaches the dish**
     **748/748** (first attempt returned "result bundle incomplete"; the retry ran). Result rows:
     `JudgeReactionTests` 18, `JudgeQuipDeckTests` 27, `JudgeQuipLocalizationTests` 56, `CourtStandingTests` 54.
   - Untested by design: `setDeck` to an unrelated deck, or growth after a wrap (`JudgeReactionTests` says so).
-  - Not done: steps 4–5. Nothing on screen uses the standing or the larger deck yet, so no render, no
-    device walk and no audit agent has run.
-- **Next:** step 4, Presentation.
+  - Step 4 built (13 Dec 2026): `CourtStandingViewModel` (one instance, owned by `MainTabView`, reloaded
+    by `TodayFlowView` on each new revision and by `HistoryFlowView`'s own `.task`); `CourtStandingRow`
+    at the top of History on every tier; `CourtMilestoneStamp` on `VerdictView` (saved revision only)
+    and `CaseHeroSection`; `TodayBeforeVerdictView` takes `rank:` and sets the judge's deck.
+    Departures from the plan are listed under **As built** in the plan file — chiefly the single shared
+    view model, and no mark on the History list row.
+  - Red first: `arc-test-engineer` wrote `CourtStandingViewModelTests` before the type existed (build
+    failed on the missing symbol). One missing `try` was added so the file compiled; no expectation changed.
+  - Gate after all fixes: `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**;
+    `RunAllTests` **763/763**. Catalogue diff against `develop`: 209 insertions, 0 deletions; every new
+    `es` unit is in state `machine_translated`, like the rest of the catalogue.
+  - `arc-verify-ui`: ❌ on its first pass with 0 blockers, 2 should-fix — the "First case" preview
+    showed no stamp because `PreviewCaseStore` filed its case under an unpadded key (fixed, re-rendered:
+    the verdict shows *FIRST HEARING / Case No. 1*), and this block was stale (this rewrite). It also
+    found the standing row was never rendered beside the streak row (preview now loads it) and that a
+    failed first read hid the row until the next verdict (History now reloads). **It was not re-run
+    after those fixes**; the one re-render above was done by hand.
+  - `arc-constitution-review`: ✅ no blocker, 3 should-fix, all applied — a test with two revisions on
+    one day (a count of revisions would otherwise have passed), a test that fails when `tap()`'s repeat
+    guard is removed (none did), and the "never goes down" claims narrowed: erasing local data resets
+    the standing. It did not build or run anything.
+  - `arc-audit-hig`: ✅ 0 blockers. It rendered the row (en, light) and the stamp (es, AX5, dark) only;
+    its hierarchy findings come from reading the code. Open, for the owner: on a bribe-plus-milestone
+    day three inked blocks sit above the dish, and case detail can stack four marks.
+  - `arc-audit-accessibility`: one defect fixed in `CourtMilestoneStamp` — an AX3 Dynamic Type cap
+    (added on the HIG finding) removed, and the rosette restacked above the text at accessibility
+    sizes; Spanish AX5 now reads *SECRETARÍA / DE COCINA / Caso n.º 15* with no mid-word break. It ran
+    no VoiceOver and did not render Increased Contrast.
+  - **Open, needs owner copy (not built):** an `accessibilityValue` for the progress bar (*12 of 15
+    cases* / *12 de 15 casos*), since a combined `ProgressView` is expected to read as a bare
+    percentage; a *Rank reached:* label for the stamp; an announcement when the stamp fades in on the
+    verdict (WCAG 4.1.3). Also unapproved: the Spanish of *Case No. %lld*, *Cases before the judge*
+    and *Next rank at case %lld*, written by the agent.
+  - **Not done:** no simulator or device walk; nothing was checked on iOS 26; `DESIGN.md` is not
+    updated (step 5). Outside this unit, seen by the accessibility audit: `BribeAcceptedStamp` and
+    `CourtBenefactorSeal` break mid-word in Spanish at AX5.
+- **Next:** owner decisions on the open items, then the simulator walk and step 5. The unit stays 🟦.
 
 ## Day 21–27 backlog (stubs — expand when the day is taken)
 

@@ -12,8 +12,8 @@ import Observation
 ///
 /// A component model rather than a screen's view model, because it belongs to the judge wherever
 /// the judge appears. It reaches nothing — no rule, no dish, no store — so tapping the judge can
-/// never change a verdict. The deck plays in order and wraps, and a tap never shows the line the
-/// previous tap showed. A judge plays the starter lines until a screen hands it a larger deck
+/// never change a verdict. The deck plays in order and wraps, and while it holds two lines or more
+/// a tap never shows the line the previous tap showed. A judge plays the starter lines until a screen hands it a larger deck
 /// (D196), so a screen that sets nothing cannot show a line the person has not unlocked.
 @Observable
 @MainActor

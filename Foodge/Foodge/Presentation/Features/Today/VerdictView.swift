@@ -190,36 +190,25 @@ struct VerdictView: View {
     }
 
     #Preview("First case", traits: .sampleData) {
-        @Previewable @State var dependencies = PreviewDependencies.reopeningSavedCase(
-            decision: VerdictDecision(
-                category: .balanced,
-                basis: .energyBalance(SampleDecisions.moderateAllowance),
-                reasonCodes: [.moderateAllowance],
-                isProvisional: false,
-                ruleVersion: CheatMealAllowanceRule.ruleVersion
-            )
-        )
-        @Previewable @State var vm: TodayViewModel?
-        @Previewable @State var standing: CourtStandingViewModel?
+        // Two stores seeded with the same sample day: the standing reads one case, so that day is
+        // case number one and carries the first rank's stamp.
+        @Previewable @State var vm = PreviewDependencies
+            .reopeningSavedCase(decision: SampleDecisions.balancedVerdict)
+            .makeTodayViewModel()
+        @Previewable @State var standing = PreviewDependencies
+            .reopeningSavedCase(decision: SampleDecisions.balancedVerdict)
+            .makeCourtStandingViewModel()
 
         NavigationStack {
-            if let vm, let standing {
-                VerdictView(
-                    vm: vm,
-                    foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
-                    standing: standing,
-                    playsReveal: false
-                )
-            }
+            VerdictView(
+                vm: vm,
+                foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                standing: standing,
+                playsReveal: false
+            )
         }
-        .task {
-            let today = dependencies.makeTodayViewModel()
-            let court = dependencies.makeCourtStandingViewModel()
-            await today.onAppear()
-            await court.load()
-            vm = today
-            standing = court
-        }
+        .task { await vm.onAppear() }
+        .task { await standing.load() }
     }
 
     #Preview("Bribed", traits: .sampleData) {

@@ -1,8 +1,8 @@
-> **Judgement call:** the standing counts *days with a saved verdict* — the ritual, never categories or food (D192's line), is free on every tier, and never drops. Owner, 11 Dec 2026.
+> **Judgement call:** the standing counts *days with a saved verdict* — the ritual, never categories or food (D192's line), is free on every tier, and a missed day never lowers it. Owner, 11 Dec 2026.
 
 >
 
-> Status: approved 11 Dec 2026, step 0 done. Branch `feature/WU-32-court-standing`. Decisions D194–D196.
+> Status: approved 11 Dec 2026; steps 0–4 built by 13 Dec 2026 — see **As built** at the end for where the code departs from this plan. Branch `feature/WU-32-court-standing`. Decisions D194–D196.
 
 # WU-32 — Court standing: rank, milestone stamps, rank-unlocked quips
 
@@ -13,7 +13,7 @@ The owner wants Foodge gamified. The app already drew the line in D192: a mechan
 and anything that shapes the dish breaches D138. Shipped today: the docket streak (Foodge+ only,
 silent when broken), bribe stamps, 8 tap quips.
 
-This unit adds a progression that **never drops** — unlike the streak — and is **free for everyone**
+This unit adds a progression that **a missed day never lowers** — unlike the streak — and is **free for everyone**
 (the retention hook, D159: D7 > 15 %). Owner decisions taken on 11 Dec 2026:
 
 - Scope: court rank + milestone stamps + quips unlocked by rank.
@@ -24,14 +24,14 @@ This unit adds a progression that **never drops** — unlike the streak — and 
   rewritten under a new decision, tests first.
 
 Target: Xcode 27, Swift 6 language mode, iOS 26.0 minimum. **No schema change, no migration** —
-everything is derived from saved cases, which are never deleted (`HistoryWindow` only hides on read).
+everything is derived from saved cases, which the free window hides and never deletes (`HistoryWindow`). Erasing local data in Settings does delete them, and resets the standing with them.
 
 ## Rules (new decisions, D194–D196 in the ledger)
 
 - **D194 Court standing.** Standing = number of distinct local days with at least one saved
   revision. Rank = highest threshold reached in 1/5/15/30/60/100. It counts verdicts requested,
   never a category, dish or Health value. It is computed over **every** stored case, not the free
-  window. It never decreases and nothing is shown or said when a day is missed.
+  window. A missed day never lowers it and nothing is shown or said when one is; only erasing local data resets it.
 - **D195 Milestone stamp.** A day's case number is the position of its `localDayKey` among all
   verdict-day keys, ascending (`yyyy-MM-dd` sorts lexically). When that number equals a rank
   threshold, that day's verdict and its filed case carry a stamp naming the case number and the
@@ -125,3 +125,28 @@ pushes, streak changes. No new control on Today or onboarding.
   comment, doc or ledger entry claims more than the code does"*: `arc-test-engineer` (before steps
   1 and 3), `arc-verify-ui`, `arc-audit-hig`, `arc-audit-accessibility`,
   `arc-constitution-review`. One BLOCKER and the unit does not close.
+
+## As built (13 Dec 2026) — where the code departs from the plan above
+
+- **One shared view model, not two readers.** The plan had `HistoryViewModel` expose the standing
+  from its own fetch and a separate view model for Today. Built: a single `CourtStandingViewModel`
+  owned by `MainTabView` and passed to both flows, so the rank on History and the stamp on a
+  verdict cannot disagree. Cost: one extra `allCases()` read per saved verdict and per History
+  appearance. `HistoryViewModel` and its tests are untouched.
+- **Who loads it.** `TodayFlowView` reloads it on `.task(id: vm.currentRevision?.id)`;
+  `HistoryFlowView` reads it again in its own `.task`. `TodayBeforeVerdictView` loads nothing: it
+  takes `rank:` and sets the judge's deck.
+- **No mark on the History list row.** D195 names the verdict and the filed case; the stamp is on
+  `VerdictView` and `CaseHeroSection` only. `HistoryCaseRow` is unchanged.
+- **File name.** `Presentation/Localization/CourtRank+Title.swift`, not `CourtRank+DisplayName.swift`.
+- **Rank case names are final**, following the titles the owner approved on 11 Dec 2026.
+- **Files added in step 4:** `Presentation/Features/Standing/CourtStandingViewModel.swift`,
+  `Presentation/Components/Verdict/CourtMilestoneStamp.swift`,
+  `Presentation/Features/History/Components/CourtStandingRow.swift`,
+  `Presentation/Localization/CourtRank+Title.swift`, `Data/SampleData/SampleStanding.swift`.
+- **A preview fixture was corrected.** `PreviewCaseStore` filed its case under an unpadded key
+  (`2026-9-18`) while the revision reports the padded one, so no preview could ever match a
+  milestone. It now uses `evidence.localDayKey`, as `PreviewHistoryCaseStore` already did.
+- **The stamp restacks at accessibility sizes**: the rosette moves above the text, so the longest
+  Spanish title no longer breaks mid-word. A Dynamic Type cap at AX3 was tried first and removed
+  on the accessibility audit (WCAG 1.4.4).
