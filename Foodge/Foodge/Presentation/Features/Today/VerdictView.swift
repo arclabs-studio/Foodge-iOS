@@ -22,6 +22,8 @@ struct VerdictView: View {
     /// Read for decoration only — the jar, its reaction and the "bribe accepted" stamp. Nothing here
     /// reaches the decision or the dish (D157, D165).
     let foodgePlus: FoodgePlusViewModel
+    /// Read for the milestone stamp only (D195); its owner reloads it once a verdict is saved.
+    let standing: CourtStandingViewModel
     /// `false` shows the settled verdict at once — what a preview needs, since a still frame cannot
     /// wait for the reveal.
     var playsReveal = true
@@ -88,6 +90,8 @@ struct VerdictView: View {
         let category = display.decision.category
         let motion = !reduceMotion
         let bribeTier = vm.currentRevision.flatMap(foodgePlus.bribeTier(for:))
+        // Only for a saved revision, like the bribe stamp: no stamp over an unsaved verdict.
+        let milestone = vm.currentRevision.flatMap(standing.milestone(for:))
 
         return ScrollView {
             VStack(spacing: 24) {
@@ -97,6 +101,11 @@ struct VerdictView: View {
 
                     if bribeTier != nil {
                         BribeAcceptedStamp()
+                            .transition(Self.fade)
+                    }
+
+                    if let milestone {
+                        CourtMilestoneStamp(rank: milestone)
                             .transition(Self.fade)
                     }
                 }
@@ -173,10 +182,44 @@ struct VerdictView: View {
             VerdictView(
                 vm: vm,
                 foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                standing: PreviewDependencies.all.makeCourtStandingViewModel(),
                 playsReveal: false
             )
         }
         .task { await vm.onAppear() }
+    }
+
+    #Preview("First case", traits: .sampleData) {
+        @Previewable @State var dependencies = PreviewDependencies.reopeningSavedCase(
+            decision: VerdictDecision(
+                category: .balanced,
+                basis: .energyBalance(SampleDecisions.moderateAllowance),
+                reasonCodes: [.moderateAllowance],
+                isProvisional: false,
+                ruleVersion: CheatMealAllowanceRule.ruleVersion
+            )
+        )
+        @Previewable @State var vm: TodayViewModel?
+        @Previewable @State var standing: CourtStandingViewModel?
+
+        NavigationStack {
+            if let vm, let standing {
+                VerdictView(
+                    vm: vm,
+                    foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                    standing: standing,
+                    playsReveal: false
+                )
+            }
+        }
+        .task {
+            let today = dependencies.makeTodayViewModel()
+            let court = dependencies.makeCourtStandingViewModel()
+            await today.onAppear()
+            await court.load()
+            vm = today
+            standing = court
+        }
     }
 
     #Preview("Bribed", traits: .sampleData) {
@@ -195,7 +238,12 @@ struct VerdictView: View {
             .makeFoodgePlusViewModel()
 
         NavigationStack {
-            VerdictView(vm: vm, foodgePlus: foodgePlus, playsReveal: false)
+            VerdictView(
+                vm: vm,
+                foodgePlus: foodgePlus,
+                standing: PreviewDependencies.all.makeCourtStandingViewModel(),
+                playsReveal: false
+            )
         }
         .task { await vm.onAppear() }
         .task { await foodgePlus.observe() }
@@ -208,6 +256,7 @@ struct VerdictView: View {
             VerdictView(
                 vm: vm,
                 foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                standing: PreviewDependencies.all.makeCourtStandingViewModel(),
                 playsReveal: false
             )
         }

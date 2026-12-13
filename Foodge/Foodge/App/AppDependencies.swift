@@ -95,6 +95,12 @@ struct AppDependencies: Sendable {
         FoodgePlusViewModel(entitlements: entitlements)
     }
 
+    /// Builds the court-standing view model from these dependencies.
+    @MainActor
+    func makeCourtStandingViewModel() -> CourtStandingViewModel {
+        CourtStandingViewModel(caseStore: caseStore)
+    }
+
     /// The real thing: HealthKit, the on-disk store, the device's own clock and StoreKit.
     ///
     /// `store`, `caseStore` and `localData` share one `PersistenceActor` over the container — it

@@ -18,6 +18,9 @@ import SwiftUI
 @MainActor
 struct TodayBeforeVerdictView: View {
     @Bindable var vm: TodayViewModel
+    /// The person's court rank, or `nil` before a first verdict: it only decides which lines the
+    /// tapped judge has unlocked (D196).
+    let rank: CourtRank?
     @State private var judge = JudgeReaction()
     /// Where the column is scrolled — moved only to bring a card the stage just added into view.
     @State private var scrollPosition = ScrollPosition()
@@ -134,6 +137,10 @@ struct TodayBeforeVerdictView: View {
         }
         .navigationTitle("Today")
         .task { await vm.onAppear() }
+        // `initial` so a rank already loaded when this view appears sets the deck at once.
+        .onChange(of: rank, initial: true) { _, rank in
+            judge.setDeck(JudgeQuip.deck(for: rank))
+        }
         // The stage adds a card below the intake check-in with no navigation — below the fold, and
         // under the pinned action at standard sizes — so *Give me a verdict* looked as if it had done
         // nothing (found on the WU-29 simulator walk). Each such card is therefore:
@@ -185,7 +192,7 @@ extension TodayBeforeVerdictView {
 #if DEBUG
     #Preview("Gathering", traits: .sampleData) {
         NavigationStack {
-            TodayBeforeVerdictView(vm: PreviewDependencies.all.makeTodayViewModel())
+            TodayBeforeVerdictView(vm: PreviewDependencies.all.makeTodayViewModel(), rank: nil)
         }
     }
 
@@ -194,7 +201,7 @@ extension TodayBeforeVerdictView {
             .makeTodayViewModel()
 
         NavigationStack {
-            TodayBeforeVerdictView(vm: vm)
+            TodayBeforeVerdictView(vm: vm, rank: SampleStanding.climbing.rank)
         }
         .task { await vm.requestVerdict() }
     }

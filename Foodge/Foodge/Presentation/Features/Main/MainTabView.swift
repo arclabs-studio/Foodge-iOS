@@ -16,6 +16,8 @@ struct MainTabView: View {
     /// Held here rather than in Settings so what is owned outlives the sheet, and the screens that
     /// lock features later can present the same Foodge+ sheet from the same state (D176).
     @State private var foodgePlus: FoodgePlusViewModel
+    /// One standing for both tabs, so the rank on History and the stamp on a verdict agree (D194).
+    @State private var standing: CourtStandingViewModel
     /// Passed down to Settings, and called once the local store has actually been emptied.
     private let onLocalDataErased: () -> Void
     /// Starting, reporting on and leaving a demonstration — all of it owned by `AppLaunch` and
@@ -39,6 +41,7 @@ struct MainTabView: View {
         _history = State(wrappedValue: dependencies.makeHistoryViewModel())
         _settings = State(wrappedValue: dependencies.makeSettingsViewModel())
         _foodgePlus = State(wrappedValue: dependencies.makeFoodgePlusViewModel())
+        _standing = State(wrappedValue: dependencies.makeCourtStandingViewModel())
         self.demonstration = demonstration
         self.onLocalDataErased = onLocalDataErased
     }
@@ -50,13 +53,14 @@ struct MainTabView: View {
                     vm: today,
                     settings: settings,
                     foodgePlus: foodgePlus,
+                    standing: standing,
                     onLocalDataErased: onLocalDataErased,
                     demonstration: demonstration
                 )
             }
 
             Tab("History", systemImage: "clock.arrow.circlepath") {
-                HistoryFlowView(vm: history, foodgePlus: foodgePlus)
+                HistoryFlowView(vm: history, foodgePlus: foodgePlus, standing: standing)
             }
         }
         // The floating tab bar sits over the content it is scrolled past, so the last rows of a

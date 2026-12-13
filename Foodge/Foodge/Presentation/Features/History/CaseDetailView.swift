@@ -20,6 +20,8 @@ struct CaseDetailView: View {
     let savedCase: SavedCase
     /// The bribe standing for this day, or `nil` — the seal and the stamp, nothing else (D165).
     let bribeTier: BribeTier?
+    /// The court rank reached on this day, or `nil` — the milestone stamp, nothing else (D195).
+    let milestone: CourtRank?
 
     var body: some View {
         Group {
@@ -50,7 +52,8 @@ struct CaseDetailView: View {
                 isProvisional: revision.decision.isProvisional,
                 variantID: revision.dishOutcome.variantID,
                 family: revision.dishOutcome.family,
-                isBribed: bribeTier != nil
+                isBribed: bribeTier != nil,
+                milestone: milestone
             )
 
             CaseReasonsSection(reasonCodes: revision.decision.reasonCodes, createdAt: revision.createdAt)
@@ -76,7 +79,7 @@ struct CaseDetailView: View {
 
 #Preview(traits: .sampleData) {
     NavigationStack {
-        CaseDetailView(savedCase: SampleDecisions.savedCase, bribeTier: .large)
+        CaseDetailView(savedCase: SampleDecisions.savedCase, bribeTier: .large, milestone: SampleStanding.milestone)
     }
     // The root applies it in the app (D135); without it a value renders in `.secondary`.
     .labeledContentStyle(.readableValue)

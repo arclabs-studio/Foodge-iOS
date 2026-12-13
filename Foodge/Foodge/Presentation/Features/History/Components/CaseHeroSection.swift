@@ -20,6 +20,8 @@ struct CaseHeroSection: View {
     let family: DishFamily
     /// A bribe stands for this day: the seal and the "bribe accepted" stamp, as on the verdict (D165).
     let isBribed: Bool
+    /// The court rank reached on this day, as on the verdict (D195); `nil` on any other day.
+    let milestone: CourtRank?
 
     var body: some View {
         Section {
@@ -28,6 +30,9 @@ struct CaseHeroSection: View {
                 if isBribed {
                     BribeAcceptedStamp()
                     CourtBenefactorSeal()
+                }
+                if let milestone {
+                    CourtMilestoneStamp(rank: milestone)
                 }
                 DishHeroView(family: family)
                 DishTitleView(variantID: variantID, family: family)
@@ -45,7 +50,8 @@ struct CaseHeroSection: View {
             isProvisional: SampleDecisions.balancedVerdict.isProvisional,
             variantID: SampleDecisions.dishOutcome.variantID,
             family: SampleDecisions.dishOutcome.family,
-            isBribed: false
+            isBribed: false,
+            milestone: nil
         )
     }
 }
@@ -57,7 +63,8 @@ struct CaseHeroSection: View {
             isProvisional: SampleDecisions.treatVerdict.isProvisional,
             variantID: SampleDecisions.longestNameDishOutcome.variantID,
             family: SampleDecisions.longestNameDishOutcome.family,
-            isBribed: true
+            isBribed: true,
+            milestone: SampleStanding.milestone
         )
     }
 }
