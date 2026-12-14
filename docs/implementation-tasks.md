@@ -3806,10 +3806,29 @@ ritual and pay out decoration; it never counts food and never reaches the dish**
     percentage; a *Rank reached:* label for the stamp; an announcement when the stamp fades in on the
     verdict (WCAG 4.1.3). Also unapproved: the Spanish of *Case No. %lld*, *Cases before the judge*
     and *Next rank at case %lld*, written by the agent.
-  - **Not done:** no simulator or device walk; nothing was checked on iOS 26; `DESIGN.md` is not
-    updated (step 5). Outside this unit, seen by the accessibility audit: `BribeAcceptedStamp` and
-    `CourtBenefactorSeal` break mid-word in Spanish at AX5.
-- **Next:** owner decisions on the open items, then the simulator walk and step 5. The unit stays 🟦.
+  - **Second pass (14 Dec 2026), `arc-verify-ui`: ⚠️ partial — gate and previews pass, the walk was not
+    driven.** `BuildProject` (for testing) OK; `GetBuildLog` `error` → **0**, `warning` → **0**;
+    `RunAllTests` **763/763**. Rendered serially on the iPhone 18 Pro simulator, iOS 27: `VerdictView`
+    "First case" (en: FIRST HEARING / Case No. 1; es: PRIMERA VISTA / Caso n.º 1); `HistoryListView`
+    #1 (es, standing row at the top) and #3 (en, standing row above the streak row — the first
+    snapshot caught the spinner, the re-render was correct); both `CourtStandingRow` previews (bar
+    while climbing, none at the top rank); `CourtMilestoneStamp` en, es, and es + dark + AX5 (rosette
+    above the text, no mid-word break, nothing clipped); `CaseDetailView` with a milestone. No preview
+    shows the free tier's lock row beside the standing row, so "the lock row names no count" rests on
+    WU-30-D's renders, not on this unit's.
+  - **The simulator walk could not be driven.** `DeviceInteractionStartWorkspaceSession` returns a
+    key and the session is gone by the next call: `DeviceInteractionSynthesize` → "Session not found",
+    `DeviceInteractionInstallAndRun` → "Session with that key doesn't exist". Tried from the verifier
+    (iPhone 18 Pro) and from the main session (iPhone 17 Pro), three sessions in all. None of the
+    five walk steps is verified on a device.
+  - Step 5: `DESIGN.md` updated — the History, Verdict and Case detail rows and the judge's deck.
+    WU-30-D and WU-30-I were checked and stay ⬜: D still owes the owner's copy review and hand walk;
+    I has two open boxes (Small Business Program, `MISSING_METADATA` on all four products).
+  - **Not done:** no simulator or device walk; nothing was checked on iOS 26. Outside this unit, seen
+    by the accessibility audit: `BribeAcceptedStamp` and `CourtBenefactorSeal` break mid-word in
+    Spanish at AX5.
+- **Next:** the walk — by hand, or after an Xcode restart — and the owner decisions on the open items.
+  The unit stays 🟦.
 
 ## Day 21–27 backlog (stubs — expand when the day is taken)
 
