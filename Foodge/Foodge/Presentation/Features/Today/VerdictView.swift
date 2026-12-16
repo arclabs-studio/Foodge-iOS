@@ -35,8 +35,9 @@ struct VerdictView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The milestone to announce: only once its stamp is drawn, and only for the verdict this screen
-    /// revealed. A verdict reopened later never claims a reveal, so its stamp is not announced again
-    /// however late the standing loads.
+    /// revealed. Within a launch a reopened verdict never claims a reveal, so its stamp is not
+    /// announced again however late the standing loads; a cold start replays the reveal once, and
+    /// the announcement with it.
     private var announcedMilestone: CourtRank? {
         guard phase >= .stamp, let revision = vm.currentRevision, revision.id == revealedRevision else { return nil }
         return standing.milestone(for: revision)

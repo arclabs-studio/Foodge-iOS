@@ -25,7 +25,8 @@ struct CaseStampsRow: View {
                 HStack(spacing: 12) {
                     stamps
                 }
-                // Wider than the column's 16: the stamps tilt opposite ways and their corners close in.
+                // The stamps tilt opposite ways, so their corners close in; at 16 they nearly touched
+                // in Spanish at AX5 (rendered).
                 VStack(spacing: 20) {
                     stamps
                 }

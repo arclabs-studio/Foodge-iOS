@@ -3737,7 +3737,7 @@ Gamification, decided and planned on 11 Dec 2026 (D194–D196, plan
 `docs/migrations/2026-12-11-wu-32-court-standing.md`). **The judgement call: a mechanic may count the
 ritual and pay out decoration; it never counts food and never reaches the dish** (D118, D138, D192).
 
-### WU-32 🟦 Court rank, milestone stamps, rank-unlocked quips
+### WU-32 ✅ Court rank, milestone stamps, rank-unlocked quips
 
 **D194, D195, D196.**
 
@@ -3860,8 +3860,31 @@ ritual and pay out decoration; it never counts food and never reaches the dish**
     older stamps break mid-word ("SO-BORNO", and the category stamp "CAPRI-CHO", not seen before);
     `CaseStampsRow` "Short rank" en and es — stacked, since one line each does not fit the width.
     The row was not rendered on `VerdictView`: no preview has a bribe and a milestone together.
-- **Next:** audits on this last change, then close. Follow-up unit owed: Spanish AX5 word breaks in
-  `BribeAcceptedStamp`, `CourtBenefactorSeal` and `VerdictStampSection`.
+  - **Audits on that change (16 Dec 2026).** `arc-constitution-review` on `4bf677b`: ✅, 0 blockers, 1
+    should-fix (a comment claimed the announcement never fires on reopening — reworded).
+    `arc-audit-accessibility` on `4bf677b`: 2 MAJOR, both from code — the announcement was keyed to
+    the data, so it could fire before the stamp was drawn and again on a reopen; and the progress
+    bar's value depended on how `.combine` merges it. Fixed in `57a27d0`: the announcement fires only
+    once `phase >= .stamp` and only for the revision whose reveal this screen played; the standing
+    row has an `accessibilityRepresentation` of plain text (*title, Cases before the judge, n of m
+    cases*; at the top rank the count). Second pass on `57a27d0`: ✅, 0 blockers, 0 major, 2 minor
+    comment nits (fixed). Its renders: `CaseStampsRow` and `CaseHeroSection` in en/es, light/dark,
+    Large and AX5 — no clipping, no overlap, no break in `CourtMilestoneStamp`; stacked spacing
+    raised 16 → 20 after a near-touch in Spanish at AX5. Left as is: VoiceOver reads the benefactor
+    seal after the milestone stamp.
+  - **Closing gate:** `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**;
+    `RunAllTests` **763/763** (run on `57a27d0`; the two comment edits after it were built, 0
+    warnings, tests not re-run). `VerdictView` "First case" re-rendered after the row change: BALANCED
+    with FIRST HEARING / Case No. 1 under it.
+  - **Closed with these not verified:** VoiceOver was never run — the stamp's label, the row's
+    reading and whether the announcement survives the screen-change focus are read from code; no
+    test asserts any of them. The owner's walk predates `CaseStampsRow` and the accessibility
+    changes; after them the verdict and the hero were rendered, not walked. No preview or walk shows
+    a bribe and a milestone together on `VerdictView`, a promotion past rank 1, or the free tier's
+    locked row beside the standing row. iOS 26 not checked. The Spanish of the two accessibility
+    strings is the owner-approved text, still `machine_translated` in the catalogue.
+- **Follow-up unit owed:** Spanish AX5 mid-word breaks in `BribeAcceptedStamp`, `CourtBenefactorSeal`
+  and the category stamp ("CAPRI-CHO").
 
 ## Day 21–27 backlog (stubs — expand when the day is taken)
 
