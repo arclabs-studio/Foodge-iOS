@@ -19,6 +19,9 @@ struct TodayFlowView: View {
     @Bindable var vm: TodayViewModel
     @Bindable var settings: SettingsViewModel
     let foodgePlus: FoodgePlusViewModel
+    /// Read for the judge's deck and the milestone stamp, and reloaded here after each new verdict
+    /// (D194–D196). Decoration: nothing in it reaches the decision or the dish.
+    let standing: CourtStandingViewModel
     let onLocalDataErased: () -> Void
     let demonstration: DemonstrationControls
 
@@ -51,11 +54,11 @@ struct TodayFlowView: View {
 
     var body: some View {
         NavigationStack(path: $vm.path) {
-            TodayBeforeVerdictView(vm: vm)
+            TodayBeforeVerdictView(vm: vm, rank: standing.rank)
                 .navigationDestination(for: TodayRoute.self) { route in
                     switch route {
                     case .verdict:
-                        VerdictView(vm: vm, foodgePlus: foodgePlus)
+                        VerdictView(vm: vm, foodgePlus: foodgePlus, standing: standing)
                     case .evidenceDetails:
                         if let revision = vm.currentRevision {
                             EvidenceDetailsView(revision: revision)
@@ -69,6 +72,11 @@ struct TodayFlowView: View {
                         }
                     }
                 }
+        }
+        // Identity is the revision: the standing is read at launch and again once a new verdict is
+        // saved, which is the only thing that can change it.
+        .task(id: vm.currentRevision?.id) {
+            await standing.load()
         }
         .sheet(isPresented: $isShowingSettings) {
             SettingsView(
@@ -87,6 +95,7 @@ struct TodayFlowView: View {
             vm: PreviewDependencies.all.makeTodayViewModel(),
             settings: PreviewDependencies.all.makeSettingsViewModel(),
             foodgePlus: PreviewDependencies.all.makeFoodgePlusViewModel(),
+            standing: PreviewDependencies.all.makeCourtStandingViewModel(),
             onLocalDataErased: {},
             demonstration: .previewInert
         )

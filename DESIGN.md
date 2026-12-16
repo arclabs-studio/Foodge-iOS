@@ -37,11 +37,11 @@ Today is the centre of the product. It is not a dashboard of unrelated metrics, 
 | Preferences | Diet, ingredient exclusions, favourite dish families, dinner routine | Save and finish | editing · saving · save failed |
 | Today, before verdict | Date, judge, the evidence available today, optional context inputs, the *Eaten so far* check-in | **Give me a verdict** | evidence readable · partially missing · none |
 | Missing evidence | What is unavailable, in absence wording, never denial wording | Only the relevant short check-in | per missing kind |
-| Verdict | Category, dish artwork and name, deterministic explanation, optional AI flourish | See alternative · Appeal · Evidence details | deterministic only · narrated · narration failed |
+| Verdict | Category, dish artwork and name, deterministic explanation, optional AI flourish. On the day a saved verdict is case number 1, 5, 15, 30, 60 or 100, a milestone stamp naming the rank reached and the case number (D195) | See alternative · Appeal · Evidence details | deterministic only · narrated · narration failed |
 | Evidence details | Sources, timestamps, tonight's allowance — *Left for dinner* first, with a gauge of the share of today left and the rule's bands — then its components, each labelled recorded or estimated; sleep | Back | complete · partial |
 | Appeal | Craving choice, the compatible option found, the original kept visible | Accept this instead · Keep the original | compatible · no match |
-| History | One case per local day, summarized, under a header per month. No counts of food or categories. Free: today plus the 6 days before it, and a locked "case file" row (no count) only when older cases are hidden (D193). Foodge+: every case, plus a docket streak — days in a row with a verdict, shown when 2 or more (D192) | Open a case · open Foodge+ from the locked row | populated · empty · free with hidden cases · all hidden · owned with streak |
-| Case detail | The evidence, rule version, dish and narration used at the time | — | read-only |
+| History | One case per local day, summarized, under a header per month. No counts of food or categories. Every tier, once there is a verdict: a court-standing row at the top — rank title, the number of days with a verdict, and a progress bar to the next rank, none at the top rank (D194). Free: today plus the 6 days before it, and a locked "case file" row (no count) only when older cases are hidden (D193). Foodge+: every case, plus a docket streak — days in a row with a verdict, shown when 2 or more (D192) | Open a case · open Foodge+ from the locked row | populated · empty · free with hidden cases · all hidden · owned with streak |
+| Case detail | The evidence, rule version, dish and narration used at the time; the milestone stamp when that day reached a rank (D195) | — | read-only |
 | Settings | Preferences, evening reminder, Health guidance, AI narration toggle, demo mode, delete local data | Each row | — |
 
 Every list-shaped empty state uses `ContentUnavailableView`. Every failure keeps the result visible
@@ -155,8 +155,9 @@ A small, sculpted pizza-headed judge with a restrained ivory wig and a dark-waln
 - **Tappable on Welcome, on Today before the verdict, and at the head of Apple Health and About you
   (D146, D150).**
   `JudgeHeroView` is a `Button` named *The judge*: a tap hops, plays a light haptic and shows the next
-  of eight quips in a speech bubble **below** it, so it never moves out from under the finger, and
-  VoiceOver hears the quip. Quips speak
+  quip of its deck in a speech bubble **below** it, so it never moves out from under the finger, and
+  VoiceOver hears the quip. The deck is eight starter lines, plus on Today two more for each court
+  rank reached above the first (D196); onboarding judges always play the starters. Quips speak
   in the flourish's voice and pass `NarrationValidator`; they reach no rule, dish or store.
 - **Deliberating** while a verdict is worked out (`DeliberatingJudgeView`), above a native
   `ProgressView` that carries the status. Not tappable.

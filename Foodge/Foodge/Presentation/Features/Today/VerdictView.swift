@@ -22,13 +22,26 @@ struct VerdictView: View {
     /// Read for decoration only — the jar, its reaction and the "bribe accepted" stamp. Nothing here
     /// reaches the decision or the dish (D157, D165).
     let foodgePlus: FoodgePlusViewModel
+    /// Read for the milestone stamp only (D195); its owner reloads it once a verdict is saved.
+    let standing: CourtStandingViewModel
     /// `false` shows the settled verdict at once — what a preview needs, since a still frame cannot
     /// wait for the reveal.
     var playsReveal = true
 
     @State private var showingAlternative = false
     @State private var reveal = VerdictReveal()
+    /// The revision whose reveal this screen played — the only one whose milestone is announced.
+    @State private var revealedRevision: UUID?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The milestone to announce: only once its stamp is drawn, and only for the verdict this screen
+    /// revealed. Within a launch a reopened verdict never claims a reveal, so its stamp is not
+    /// announced again however late the standing loads; a cold start replays the reveal once, and
+    /// the announcement with it.
+    private var announcedMilestone: CourtRank? {
+        guard phase >= .stamp, let revision = vm.currentRevision, revision.id == revealedRevision else { return nil }
+        return standing.milestone(for: revision)
+    }
 
     /// What to draw. A revision whose reveal has not been claimed yet draws nothing until the reveal
     /// starts, so a new verdict never flashes fully drawn and then collapses into its reveal.
@@ -59,6 +72,7 @@ struct VerdictView: View {
         // same one is not, because `claimReveal()` answers `true` only once per revision.
         .task(id: vm.currentRevision?.id) {
             if playsReveal, vm.claimReveal() {
+                revealedRevision = vm.currentRevision?.id
                 await reveal.play(motion: !reduceMotion)
             } else {
                 reveal.settle()
@@ -76,6 +90,13 @@ struct VerdictView: View {
             guard case .saveFailed = vm.stage else { return }
             AccessibilityNotification.Announcement(String(localized: SaveFailedCard.message)).post()
         }
+        // The milestone stamp arrives after the screen does — the standing is read once the verdict
+        // is saved — so VoiceOver is told once it is drawn (WCAG 4.1.3). Whether the announcement
+        // survives the screen-change focus has not been heard with VoiceOver.
+        .onChange(of: announcedMilestone) { _, milestone in
+            guard let milestone else { return }
+            AccessibilityNotification.Announcement(String(localized: milestone.milestoneLabel)).post()
+        }
     }
 
     /// With motion off a phase changes without animation, so each view carries its own fade.
@@ -88,6 +109,8 @@ struct VerdictView: View {
         let category = display.decision.category
         let motion = !reduceMotion
         let bribeTier = vm.currentRevision.flatMap(foodgePlus.bribeTier(for:))
+        // Only for a saved revision, like the bribe stamp: no stamp over an unsaved verdict.
+        let milestone = vm.currentRevision.flatMap(standing.milestone(for:))
 
         return ScrollView {
             VStack(spacing: 24) {
@@ -95,10 +118,10 @@ struct VerdictView: View {
                     VerdictStampSection(category: category, isProvisional: display.decision.isProvisional)
                         .transition(motion ? AnyTransition(StampSlamTransition()) : Self.fade)
 
-                    if bribeTier != nil {
-                        BribeAcceptedStamp()
-                            .transition(Self.fade)
-                    }
+                    CaseStampsRow(isBribed: bribeTier != nil, milestone: milestone)
+                        .transition(Self.fade)
+                        .animation(.easeInOut(duration: 0.25), value: bribeTier != nil)
+                        .animation(.easeInOut(duration: 0.25), value: milestone)
                 }
 
                 if case .saveFailed = vm.stage {
@@ -173,10 +196,33 @@ struct VerdictView: View {
             VerdictView(
                 vm: vm,
                 foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                standing: PreviewDependencies.all.makeCourtStandingViewModel(),
                 playsReveal: false
             )
         }
         .task { await vm.onAppear() }
+    }
+
+    #Preview("First case", traits: .sampleData) {
+        // Two stores seeded with the same sample day: the standing reads one case, so that day is
+        // case number one and carries the first rank's stamp.
+        @Previewable @State var vm = PreviewDependencies
+            .reopeningSavedCase(decision: SampleDecisions.balancedVerdict)
+            .makeTodayViewModel()
+        @Previewable @State var standing = PreviewDependencies
+            .reopeningSavedCase(decision: SampleDecisions.balancedVerdict)
+            .makeCourtStandingViewModel()
+
+        NavigationStack {
+            VerdictView(
+                vm: vm,
+                foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                standing: standing,
+                playsReveal: false
+            )
+        }
+        .task { await vm.onAppear() }
+        .task { await standing.load() }
     }
 
     #Preview("Bribed", traits: .sampleData) {
@@ -195,7 +241,12 @@ struct VerdictView: View {
             .makeFoodgePlusViewModel()
 
         NavigationStack {
-            VerdictView(vm: vm, foodgePlus: foodgePlus, playsReveal: false)
+            VerdictView(
+                vm: vm,
+                foodgePlus: foodgePlus,
+                standing: PreviewDependencies.all.makeCourtStandingViewModel(),
+                playsReveal: false
+            )
         }
         .task { await vm.onAppear() }
         .task { await foodgePlus.observe() }
@@ -208,6 +259,7 @@ struct VerdictView: View {
             VerdictView(
                 vm: vm,
                 foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                standing: PreviewDependencies.all.makeCourtStandingViewModel(),
                 playsReveal: false
             )
         }

@@ -12,8 +12,9 @@ import Observation
 ///
 /// A component model rather than a screen's view model, because it belongs to the judge wherever
 /// the judge appears. It reaches nothing — no rule, no dish, no store — so tapping the judge can
-/// never change a verdict. The deck plays in declared order and wraps, so the same quip never
-/// shows twice in a row, and every judge a screen creates starts from the first line.
+/// never change a verdict. The deck plays in order and wraps, and while it holds two lines or more
+/// a tap never shows the line the previous tap showed. A judge plays the starter lines until a screen hands it a larger deck
+/// (D196), so a screen that sets nothing cannot show a line the person has not unlocked.
 @Observable
 @MainActor
 final class JudgeReaction {
@@ -24,13 +25,30 @@ final class JudgeReaction {
     /// on every tap — including the one that wraps the deck back to its first line.
     private(set) var taps = 0
 
-    private let deck = JudgeQuip.allCases
+    private var deck = JudgeQuip.deck(for: nil)
+
+    /// Where the next tap reads from. Kept apart from `taps` so a deck that grows mid-pass carries
+    /// on from the same place: the starter lines open every deck, so the lines already heard stay
+    /// behind it.
+    private var position = 0
+
+    /// Replaces the lines the judge plays. Shows nothing and counts nothing by itself; an empty
+    /// deck is ignored, because a judge with nothing to say would break on the next tap.
+    func setDeck(_ newDeck: [JudgeQuip]) {
+        guard !newDeck.isEmpty else { return }
+        deck = newDeck
+    }
 
     /// Shows the next quip and counts the tap. Returns the quip now showing, for the announcement.
     @discardableResult
     func tap() -> JudgeQuip {
-        let next = deck[taps % deck.count]
+        var index = position % deck.count
+        if deck[index] == quip, deck.count > 1 {
+            index = (index + 1) % deck.count
+        }
+        let next = deck[index]
         quip = next
+        position = index + 1
         taps += 1
         return next
     }

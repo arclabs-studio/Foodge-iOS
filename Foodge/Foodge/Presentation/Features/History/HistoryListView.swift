@@ -14,6 +14,8 @@ struct HistoryListView: View {
     @Bindable var vm: HistoryViewModel
     /// Read for the "Court benefactor" seal only (D165).
     let foodgePlus: FoodgePlusViewModel
+    /// Read for the standing row (D194): free on every tier, counted over every case.
+    let standing: CourtStandingViewModel
     /// Opens the Foodge+ sheet from the locked case-file row (D176). The sheet belongs to the flow.
     let onOpenFoodgePlus: () -> Void
 
@@ -51,6 +53,17 @@ struct HistoryListView: View {
                     // one section per month (WU-29-H), most recent first, and last the locked row
                     // when the free window hides older cases (D193).
                     List {
+                        // The standing first, on every tier (D194): it counts days with a verdict
+                        // over every stored case, so the free window does not lower it.
+                        if let rank = standing.rank {
+                            Section {
+                                CourtStandingRow(
+                                    rank: rank,
+                                    count: standing.count,
+                                    nextThreshold: standing.nextThreshold
+                                )
+                            }
+                        }
                         if let streak = vm.streak {
                             Section {
                                 DocketStreakRow(days: streak)
@@ -115,19 +128,24 @@ struct HistoryListView: View {
             HistoryListView(
                 vm: PreviewDependencies.all.makeHistoryViewModel(),
                 foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                standing: PreviewDependencies.all.makeCourtStandingViewModel(),
                 onOpenFoodgePlus: {}
             )
         }
     }
 
     #Preview("Free, older cases hidden", traits: .sampleData) {
+        @Previewable @State var standing = PreviewDependencies.historyPopulated.makeCourtStandingViewModel()
+
         NavigationStack {
             HistoryListView(
                 vm: PreviewDependencies.historyPopulated.makeHistoryViewModel(),
                 foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                standing: standing,
                 onOpenFoodgePlus: {}
             )
         }
+        .task { await standing.load() }
     }
 
     #Preview("Free, every case older", traits: .sampleData) {
@@ -135,6 +153,7 @@ struct HistoryListView: View {
             HistoryListView(
                 vm: PreviewDependencies.historyOlderThanTheWindow.makeHistoryViewModel(),
                 foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+                standing: PreviewDependencies.historyOlderThanTheWindow.makeCourtStandingViewModel(),
                 onOpenFoodgePlus: {}
             )
         }
@@ -142,14 +161,17 @@ struct HistoryListView: View {
 
     #Preview("Owned, with a streak", traits: .sampleData) {
         @Previewable @State var vm = PreviewDependencies.historyPopulated.makeHistoryViewModel()
+        @Previewable @State var standing = PreviewDependencies.historyPopulated.makeCourtStandingViewModel()
 
         NavigationStack {
             HistoryListView(
                 vm: vm,
                 foodgePlus: PreviewDependencies.foodgePlus(owned: true).makeFoodgePlusViewModel(),
+                standing: standing,
                 onOpenFoodgePlus: {}
             )
         }
         .onAppear { vm.setCaseFileOwned(true) }
+        .task { await standing.load() }
     }
 #endif

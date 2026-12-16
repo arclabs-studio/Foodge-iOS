@@ -17,12 +17,16 @@ struct HistoryFlowView: View {
     /// Read for the seal, the stamp and whether the case file is owned (D165, D193); its sheet is
     /// the one the locked row opens (D176).
     let foodgePlus: FoodgePlusViewModel
+    /// Read for the standing row and a filed case's milestone stamp (D194, D195). The Today flow
+    /// reloads it after each verdict; this flow reads it again whenever its own `.task` runs — at
+    /// least once, when History first appears — so a read that failed at launch is retried here.
+    let standing: CourtStandingViewModel
 
     @State private var isShowingFoodgePlus = false
 
     var body: some View {
         NavigationStack(path: $vm.path) {
-            HistoryListView(vm: vm, foodgePlus: foodgePlus) {
+            HistoryListView(vm: vm, foodgePlus: foodgePlus, standing: standing) {
                 isShowingFoodgePlus = true
             }
             .navigationDestination(for: HistoryRoute.self) { route in
@@ -30,7 +34,8 @@ struct HistoryFlowView: View {
                 case let .caseDetail(savedCase):
                     CaseDetailView(
                         savedCase: savedCase,
-                        bribeTier: savedCase.latestRevision.flatMap(foodgePlus.bribeTier(for:))
+                        bribeTier: savedCase.latestRevision.flatMap(foodgePlus.bribeTier(for:)),
+                        milestone: savedCase.latestRevision.flatMap(standing.milestone(for:))
                     )
                 }
             }
@@ -42,6 +47,7 @@ struct HistoryFlowView: View {
         .onChange(of: foodgePlus.ownsPlus, initial: true) { _, owned in
             vm.setCaseFileOwned(owned)
         }
+        .task { await standing.load() }
         .sheet(isPresented: $isShowingFoodgePlus) {
             FoodgePlusSheet(vm: foodgePlus)
         }
@@ -50,9 +56,13 @@ struct HistoryFlowView: View {
 
 #if DEBUG
     #Preview(traits: .sampleData) {
+        @Previewable @State var standing = PreviewDependencies.historyPopulated.makeCourtStandingViewModel()
+
         HistoryFlowView(
             vm: PreviewDependencies.historyPopulated.makeHistoryViewModel(),
-            foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel()
+            foodgePlus: PreviewDependencies.foodgePlus().makeFoodgePlusViewModel(),
+            standing: standing
         )
+        .task { await standing.load() }
     }
 #endif
