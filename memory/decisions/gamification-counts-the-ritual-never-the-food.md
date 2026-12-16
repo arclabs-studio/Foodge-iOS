@@ -52,6 +52,18 @@ Kept for later, not rejected: a shareable verdict card, the monthly recap (D156)
 that rule, so the tests are rewritten first by `arc-test-engineer`. The owner approved this
 explicitly: it is a changed rule with a decision number, not a test edited to pass.
 
+## As built (merged 16 Dec 2026, PR #18)
+
+- One `CourtStandingViewModel`, owned by `MainTabView` and passed to Today and History, so the rank
+  on History and the stamp on a verdict cannot disagree. The plan had two readers.
+- The stamp is on the verdict and on the filed case only; History list rows carry no mark.
+- The bribe and milestone stamps share `CaseStampsRow`: side by side where they fit, stacked where
+  they do not.
+- "Never goes down" was wrong as first written: erasing local data resets the standing. The rule
+  is "a missed day never lowers it".
+- What closed unverified is listed in [[2026-12-16-wu-32-court-standing]]. The accessibility
+  behaviour is in [[an-announcement-follows-the-drawn-stamp-not-the-data]].
+
 ## How to apply
 
 Before adding any game mechanic, ask two things: does it count something other than "a verdict was

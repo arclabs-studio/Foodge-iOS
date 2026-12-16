@@ -1,7 +1,7 @@
 ---
 title: Foodge memory
 tags: [foodge, memory, index]
-updated: 2026-09-21
+updated: 2026-12-16
 ---
 
 # Foodge memory
@@ -83,6 +83,8 @@ enough to be useful cold. A note here links back to its ledger number.
 - [[docket-streak-counts-the-ritual-not-food]] — D192/D193: a streak counts verdicts requested; the free window is today + 6
 - [[product-text-follows-the-storefront]] — D191: StoreKit names follow the storefront, not the device language
 - [[widget-reads-a-snapshot-not-the-store]] — the store stays put; the widget gets a figure-free file
+- [[gamification-counts-the-ritual-never-the-food]] — D194–D196: court standing, and the mechanics that stay rejected
+- [[an-announcement-follows-the-drawn-stamp-not-the-data]] — key a VoiceOver announcement on the state that draws, then ask about the second visit
 
 ### Troubleshooting
 - [[healthkit-terminates-without-usage-description]] — a tool said success and changed nothing
@@ -94,8 +96,12 @@ enough to be useful cold. A note here links back to its ledger number.
 - [[localization-tests-cannot-pass-on-a-physical-device]] — `#filePath` is the build machine's path
 - [[the-wedged-runner-was-a-stale-test-operation]] — probe with one test; the refusal arrives in seconds
 - [[a-navigation-link-in-a-form-is-a-row]] — the inline Continue was white on a clear row, with a chevron
+- [[device-interaction-synthesize-session-not-found]] — the session dies after it starts; two attempts, then a recorded hand walk
 
 ### Sessions
 - [[2026-09-18-day-18-and-19]] — project creation through the persistence layer
 - [[2026-09-19-wu-19-d-onboarding]] — the day Foodge got a user interface, and what four auditors caught
 - [[2026-09-21-wu-21-b-today-flow]] — the day the verdict became a screen, and two bugs no test caught
+- [[2026-11-30-wu-30-0-recency-wiring]]
+- [[2026-12-01-wu-30-a-storekit-foundation]] — StoreKit 2 entitlements with no UI
+- [[2026-12-16-wu-32-court-standing]] — court standing from question to merge, and what closed unverified

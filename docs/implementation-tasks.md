@@ -3754,7 +3754,7 @@ ritual and pay out decoration; it never counts food and never reaches the dish**
   no stamp over an unsaved verdict; every new line passes `NarrationValidator` in `en` and `es`.
 - **Tests / verifier:** `arc-test-engineer` first (Domain, then the deck); `foodge-verify`;
   `arc-verify-ui`, `arc-audit-hig`, `arc-audit-accessibility`, `arc-constitution-review`.
-- **Evidence (11 Dec 2026, in progress — not closed):**
+- **Evidence (11–16 Dec 2026):**
   - Step 1 built: `CourtRank` (Domain/Entities) and `CourtStanding` (Domain/UseCases), Foundation only.
     Rank case names were provisional at that commit; the titles were approved the same day.
   - Red first: `BuildProject` (for testing) failed with only `Cannot find 'CourtRank' / 'CourtStanding'
@@ -3883,8 +3883,21 @@ ritual and pay out decoration; it never counts food and never reaches the dish**
     a bribe and a milestone together on `VerdictView`, a promotion past rank 1, or the free tier's
     locked row beside the standing row. iOS 26 not checked. The Spanish of the two accessibility
     strings is the owner-approved text, still `machine_translated` in the catalogue.
-- **Follow-up unit owed:** Spanish AX5 mid-word breaks in `BribeAcceptedStamp`, `CourtBenefactorSeal`
-  and the category stamp ("CAPRI-CHO").
+  - **Merged:** PR #18 into `develop` as `9e2c993` on 16 Dec 2026. The agent did not check CI
+    status on the PR. Session note: `memory/sessions/2026-12-16-wu-32-court-standing.md`.
+- **Follow-up unit owed:** WU-33, below.
+
+### WU-33 ⬜ Spanish mid-word breaks in the older stamps at AX5
+
+Stub, opened on 16 Dec 2026 from WU-32's accessibility audit. Not planned and not started.
+
+- **Seen (rendered, `CaseHeroSection` "Longest name", es, AX5):** `BribeAcceptedStamp` breaks as
+  "SO-BORNO" and the category stamp as "CAPRI-CHO". `CourtBenefactorSeal` was reported by the audit
+  with the same fault; its break was not captured as text.
+- **Pattern available:** `CourtMilestoneStamp` restacks at accessibility sizes (rosette above the
+  text) and does not break. A Dynamic Type cap is not a fix (WCAG 1.4.4).
+- **Owner decision needed before code:** whether the three stamps take the same restack, and
+  whether the English layouts may change with it.
 
 ## Day 21–27 backlog (stubs — expand when the day is taken)
 

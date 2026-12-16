@@ -2,7 +2,7 @@
 
 >
 
-> Status: approved 11 Dec 2026; steps 0–4 built by 13 Dec 2026 — see **As built** at the end for where the code departs from this plan. Branch `feature/WU-32-court-standing`. Decisions D194–D196.
+> Status: approved 11 Dec 2026; built 11–16 Dec 2026; merged into `develop` by PR #18 (`9e2c993`) on 16 Dec 2026 — see **As built** at the end for where the code departs from this plan. Decisions D194–D196. What closed unverified is in the WU-32 section of `docs/implementation-tasks.md`.
 
 # WU-32 — Court standing: rank, milestone stamps, rank-unlocked quips
 
@@ -126,7 +126,7 @@ pushes, streak changes. No new control on Today or onboarding.
   1 and 3), `arc-verify-ui`, `arc-audit-hig`, `arc-audit-accessibility`,
   `arc-constitution-review`. One BLOCKER and the unit does not close.
 
-## As built (13 Dec 2026) — where the code departs from the plan above
+## As built (13–16 Dec 2026) — where the code departs from the plan above
 
 - **One shared view model, not two readers.** The plan had `HistoryViewModel` expose the standing
   from its own fetch and a separate view model for Today. Built: a single `CourtStandingViewModel`
