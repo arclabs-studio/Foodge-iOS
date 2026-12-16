@@ -10,9 +10,10 @@ import SwiftUI
 /// The small stamps under a verdict's category stamp: "bribe accepted" (D165) and the court rank
 /// reached that day (D195).
 ///
-/// Side by side where both fit, so a day with both does not stack three inked blocks above the dish;
-/// one above the other where they do not — narrow screens, long titles, large type. Draws nothing
-/// on a day with neither.
+/// Side by side where `ViewThatFits` finds room, so a day with both does not stack three inked
+/// blocks above the dish; one above the other where it does not. Which it picks depends on the
+/// container: in case detail's form the pair sits side by side with each title on two lines, while
+/// the same pair unconstrained stacks (both rendered). Draws nothing on a day with neither.
 @MainActor
 struct CaseStampsRow: View {
     let isBribed: Bool
@@ -24,7 +25,8 @@ struct CaseStampsRow: View {
                 HStack(spacing: 12) {
                     stamps
                 }
-                VStack(spacing: 16) {
+                // Wider than the column's 16: the stamps tilt opposite ways and their corners close in.
+                VStack(spacing: 20) {
                     stamps
                 }
             }

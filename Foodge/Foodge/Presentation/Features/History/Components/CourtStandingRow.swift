@@ -36,17 +36,33 @@ struct CourtStandingRow: View {
                     .font(.subheadline)
                     .foregroundStyle(.appBurgundyMuted)
                 }
-                // Without it VoiceOver reads the bar as a bare percentage.
-                .accessibilityValue(
-                    Text(
-                        "\(count) of \(nextThreshold) cases",
-                        comment: "VoiceOver value of the progress bar to the next court rank (D194)"
-                    )
-                )
             }
         }
         .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
+        // Read as plain text, so nothing depends on how a progress bar's value merges into a
+        // combined element: the title, then the count — against the next rank while there is one.
+        .accessibilityRepresentation {
+            VStack {
+                Text(rank.title)
+                if let nextThreshold {
+                    Text("Cases before the judge", comment: "History: days with a saved verdict; counts the ritual (D194)")
+                    Text(
+                        "\(count) of \(nextThreshold) cases",
+                        comment: "VoiceOver: cases so far against the next court rank (D194)"
+                    )
+                } else {
+                    LabeledContent {
+                        Text(count, format: .number)
+                    } label: {
+                        Text(
+                            "Cases before the judge",
+                            comment: "History: days with a saved verdict; counts the ritual (D194)"
+                        )
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 

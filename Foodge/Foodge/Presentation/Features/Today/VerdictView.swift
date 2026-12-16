@@ -30,7 +30,17 @@ struct VerdictView: View {
 
     @State private var showingAlternative = false
     @State private var reveal = VerdictReveal()
+    /// The revision whose reveal this screen played — the only one whose milestone is announced.
+    @State private var revealedRevision: UUID?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The milestone to announce: only once its stamp is drawn, and only for the verdict this screen
+    /// revealed. A verdict reopened later never claims a reveal, so its stamp is not announced again
+    /// however late the standing loads.
+    private var announcedMilestone: CourtRank? {
+        guard phase >= .stamp, let revision = vm.currentRevision, revision.id == revealedRevision else { return nil }
+        return standing.milestone(for: revision)
+    }
 
     /// What to draw. A revision whose reveal has not been claimed yet draws nothing until the reveal
     /// starts, so a new verdict never flashes fully drawn and then collapses into its reveal.
@@ -61,6 +71,7 @@ struct VerdictView: View {
         // same one is not, because `claimReveal()` answers `true` only once per revision.
         .task(id: vm.currentRevision?.id) {
             if playsReveal, vm.claimReveal() {
+                revealedRevision = vm.currentRevision?.id
                 await reveal.play(motion: !reduceMotion)
             } else {
                 reveal.settle()
@@ -79,9 +90,9 @@ struct VerdictView: View {
             AccessibilityNotification.Announcement(String(localized: SaveFailedCard.message)).post()
         }
         // The milestone stamp arrives after the screen does — the standing is read once the verdict
-        // is saved — so VoiceOver is told when it appears (WCAG 4.1.3). Not for the initial value:
-        // reopening a verdict that already carries the stamp finds it by reading the screen.
-        .onChange(of: vm.currentRevision.flatMap(standing.milestone(for:))) { _, milestone in
+        // is saved — so VoiceOver is told once it is drawn (WCAG 4.1.3). Whether the announcement
+        // survives the screen-change focus has not been heard with VoiceOver.
+        .onChange(of: announcedMilestone) { _, milestone in
             guard let milestone else { return }
             AccessibilityNotification.Announcement(String(localized: milestone.milestoneLabel)).post()
         }
