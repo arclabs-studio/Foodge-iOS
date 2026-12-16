@@ -99,3 +99,27 @@ passing render matrix as evidence about a view, never about a screen.
 
 - [[../decisions/physical-device-verification-uses-runproject-not-device-interaction]] if that
   memory exists — same root cause class, different device type.
+
+## Update, 2026-12-16 (WU-32) — still broken on Xcode 27.0, and one hypothesis ruled out
+
+Same failure three months later. `DeviceInteractionStartWorkspaceSession` returns a key; the next
+call finds no session: `DeviceInteractionSynthesize` → *"Session not found"*, and once
+`DeviceInteractionInstallAndRun` ran past 120 s and then failed with *"Session with that key
+doesn't exist"*. Tried from `arc-verify-ui` (iPhone 18 Pro), from the main session (iPhone 17 Pro)
+and from a general subagent.
+
+New this time:
+
+- `XcodeListWorkspaces` showed two **headless** workspaces (other projects) besides Foodge, although
+  the owner saw only Foodge open. The guess was that sessions were being routed to one of them. The
+  owner agreed to close both; the failure did not change. **Not the cause.**
+- An Xcode restart did not help either. It did change the Foodge workspace identifier, so any
+  identifier saved before a restart is stale.
+- The dead session left the iPhone 17 Pro simulator booted.
+
+Closed the same way as WU-25-A: the owner walked it on the simulator with a screen recording
+(103 s), read with `ffmpeg` contact sheets. On this ffmpeg `-vsync` is not accepted; use
+`-fps_mode vfr`.
+
+The two-attempt budget still holds. A recorded walk covers one language, one appearance and one
+text size — say which, and list what it did not cover.
