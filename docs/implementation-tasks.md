@@ -3596,7 +3596,13 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
     owner design call) and a doc wording nit on `DocketStreakRow`. VoiceOver findings are from code, not a
     device. Final gate: `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**;
     `RunAllTests` **623/623**.
-  - Still owed before close: owner copy review, the owner's hand walk (plan, Verification 4).
+  - **Owner copy review (17 Dec 2026): approved as written**, all four strings — *El expediente completo*;
+    *Los veredictos anteriores se guardan. Foodge+ los muestra todos.*; *Abre Foodge+*; *%lld día seguido
+    ante el juez* / *%lld días seguidos ante el juez*. Shown to the owner with two notes: the Spanish
+    title adds "completo", which the English does not say, and the Spanish `one` form cannot be reached
+    while the row shows only from 2 days. No catalogue edit followed, so the units stay
+    `machine_translated` (the tool sets that state, not us).
+  - Still owed before close: the owner's hand walk (plan, Verification 4).
 - **Next:** WU-30-E / WU-30-F.
 
 ### WU-30-E ⬜ Alternate app icons
