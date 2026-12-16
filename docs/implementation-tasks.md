@@ -3824,11 +3824,23 @@ ritual and pay out decoration; it never counts food and never reaches the dish**
   - Step 5: `DESIGN.md` updated — the History, Verdict and Case detail rows and the judge's deck.
     WU-30-D and WU-30-I were checked and stay ⬜: D still owes the owner's copy review and hand walk;
     I has two open boxes (Small Business Program, `MISSING_METADATA` on all four products).
-  - **Not done:** no simulator or device walk; nothing was checked on iOS 26. Outside this unit, seen
-    by the accessibility audit: `BribeAcceptedStamp` and `CourtBenefactorSeal` break mid-word in
-    Spanish at AX5.
-- **Next:** the walk — by hand, or after an Xcode restart — and the owner decisions on the open items.
-  The unit stays 🟦.
+  - **Owner's hand walk (16 Dec 2026), read from a 103 s screen recording** — iPhone 17 Pro simulator,
+    iOS 27, English, fresh install, real store (not demonstration mode), build at `410fa3d`. Device
+    sessions still failed after an Xcode restart and after closing two headless workspaces
+    (`DeviceInteractionSynthesize` → "Session not found"), so the owner walked it. Seen:
+    onboarding through *Continue without Health* and *Save and finish* to Today; six taps on the judge
+    gave six different lines, the first six starters in declared order (*Order in the kitchen!* …
+    *Silence in court! The oven is deliberating.*), none repeated; *Give me a verdict* → BALANCED,
+    provisional, with **FIRST HEARING / Case No. 1** under it, not clipped; History → **First Hearing**,
+    *Cases before the judge* **1**, *Next rank at case 5* with a bar about a fifth filled, no streak row
+    and no locked row; the filed case → the same stamp on Case detail; back on Today the button reads
+    *Tonight's verdict*. Not covered by the walk: a promotion (deck growing at rank 2), the free
+    tier's locked row beside the standing row, Spanish, Dark, Dynamic Type, VoiceOver.
+  - **Not done:** nothing was checked on iOS 26; no VoiceOver run. Outside this unit, seen by the
+    accessibility audit: `BribeAcceptedStamp` and `CourtBenefactorSeal` break mid-word in Spanish at
+    AX5.
+- **Next:** the owner decisions on the open items (accessibility copy, three Spanish strings, stamp
+  stacking, the two deviations). The unit stays 🟦 until they are settled.
 
 ## Day 21–27 backlog (stubs — expand when the day is taken)
 
