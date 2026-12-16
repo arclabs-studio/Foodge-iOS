@@ -9,7 +9,7 @@ import SwiftUI
 
 /// The rank reached on this day, inked on its verdict and its filed case (D195).
 ///
-/// Informs, never acts: it is one VoiceOver element reading the rank and case number, and it counts
+/// Informs, never acts: it is one VoiceOver element labelled `CourtRank.milestoneLabel`, and it counts
 /// days a verdict was asked for without ever changing one. On a milestone
 /// day the case number is the rank's threshold, so the rank alone is enough to draw it. Tilted the
 /// other way from `BribeAcceptedStamp` so the two read as separate stamps on the same case.
@@ -49,7 +49,8 @@ struct CourtMilestoneStamp: View {
                 .padding(3)
         }
         .rotationEffect(.degrees(-3))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(rank.milestoneLabel))
     }
 }
 

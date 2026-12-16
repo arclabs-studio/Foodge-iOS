@@ -3839,8 +3839,29 @@ ritual and pay out decoration; it never counts food and never reaches the dish**
   - **Not done:** nothing was checked on iOS 26; no VoiceOver run. Outside this unit, seen by the
     accessibility audit: `BribeAcceptedStamp` and `CourtBenefactorSeal` break mid-word in Spanish at
     AX5.
-- **Next:** the owner decisions on the open items (accessibility copy, three Spanish strings, stamp
-  stacking, the two deviations). The unit stays 🟦 until they are settled.
+  - **Owner decisions, 16 Dec 2026 ("approve all").** Approved: the accessibility copy below; the
+    Spanish *Caso n.º %lld*, *Casos ante el juez*, *Siguiente rango en el caso %lld*; the two
+    deviations (one shared `CourtStandingViewModel`; no mark on History list rows); the bribe and
+    milestone stamps sharing a row. The two older stamps' Spanish AX5 break was offered as "here or a
+    separate unit" and the answer did not choose; taken as a separate unit (my reading — one unit at
+    a time), not built here.
+  - Built on those decisions: `CourtRank.milestoneLabel` — *Rank reached: %@, Case No. %lld* /
+    *Rango alcanzado: %1$@, caso n.º %2$lld* — is the stamp's VoiceOver label and is announced from
+    `VerdictView` when the stamp appears after the screen does (not on reopening a verdict that
+    already has it); the progress bar's `accessibilityValue` is *%lld of %lld cases* / *%1$lld de
+    %2$lld casos*; `CaseStampsRow` puts the two stamps side by side where `ViewThatFits` finds room and
+    one above the other where it does not, on `VerdictView` and `CaseHeroSection`. Both strings entered
+    with `StringCatalogEdit` and read back from the catalogue.
+  - Gate after it: `BuildProject` (for testing) OK; `GetBuildLog severity:warning` → **0**;
+    `RunAllTests` **763/763** (first call returned an incomplete result bundle; the retry ran). No
+    test covers the label, the value or the announcement — they are not asserted anywhere, and
+    VoiceOver was not run. Renders: `CaseHeroSection` "Longest name" es — bribe and milestone side
+    by side, each on two lines, seal below; the same at AX5 — stacked, milestone unbroken, and the
+    older stamps break mid-word ("SO-BORNO", and the category stamp "CAPRI-CHO", not seen before);
+    `CaseStampsRow` "Short rank" en and es — stacked, since one line each does not fit the width.
+    The row was not rendered on `VerdictView`: no preview has a bribe and a milestone together.
+- **Next:** audits on this last change, then close. Follow-up unit owed: Spanish AX5 word breaks in
+  `BribeAcceptedStamp`, `CourtBenefactorSeal` and `VerdictStampSection`.
 
 ## Day 21–27 backlog (stubs — expand when the day is taken)
 

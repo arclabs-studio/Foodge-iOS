@@ -24,6 +24,23 @@
         }
       }
     },
+    "%lld of %lld cases" : {
+      "comment" : "VoiceOver value of the progress bar to the next court rank (D194)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld cases"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$lld de %2$lld casos"
+          }
+        }
+      }
+    },
     "A bribe never changes the verdict or the dish. The judge just smiles more." : {
       "comment" : "Bribe jar disclosure under the products: the reward is cosmetic (D157)",
       "localizations" : {
@@ -3303,6 +3320,23 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Rápida"
+          }
+        }
+      }
+    },
+    "Rank reached: %@, Case No. %lld" : {
+      "comment" : "VoiceOver label of the milestone stamp: rank title, then the case number (D195)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rank reached: %1$@, Case No. %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Rango alcanzado: %1$@, caso n.º %2$lld"
           }
         }
       }

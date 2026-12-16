@@ -37,4 +37,15 @@ extension CourtRank {
             LocalizedStringResource("Honorary Judge", comment: "Court rank reached at 100 days with a verdict (D194)")
         }
     }
+
+    /// What VoiceOver reads for the milestone stamp, and what is announced when it appears (D195).
+    ///
+    /// The stamp shows the title and the case number as two lines; read as one element they need the
+    /// words that say what the stamp is.
+    var milestoneLabel: LocalizedStringResource {
+        LocalizedStringResource(
+            "Rank reached: \(title), Case No. \(threshold)",
+            comment: "VoiceOver label of the milestone stamp: rank title, then the case number (D195)"
+        )
+    }
 }

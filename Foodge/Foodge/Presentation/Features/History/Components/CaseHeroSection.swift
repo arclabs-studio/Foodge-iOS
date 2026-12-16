@@ -27,12 +27,9 @@ struct CaseHeroSection: View {
         Section {
             VStack(spacing: 16) {
                 VerdictStampSection(category: category, isProvisional: isProvisional)
+                CaseStampsRow(isBribed: isBribed, milestone: milestone)
                 if isBribed {
-                    BribeAcceptedStamp()
                     CourtBenefactorSeal()
-                }
-                if let milestone {
-                    CourtMilestoneStamp(rank: milestone)
                 }
                 DishHeroView(family: family)
                 DishTitleView(variantID: variantID, family: family)

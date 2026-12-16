@@ -36,6 +36,13 @@ struct CourtStandingRow: View {
                     .font(.subheadline)
                     .foregroundStyle(.appBurgundyMuted)
                 }
+                // Without it VoiceOver reads the bar as a bare percentage.
+                .accessibilityValue(
+                    Text(
+                        "\(count) of \(nextThreshold) cases",
+                        comment: "VoiceOver value of the progress bar to the next court rank (D194)"
+                    )
+                )
             }
         }
         .padding(.vertical, 4)

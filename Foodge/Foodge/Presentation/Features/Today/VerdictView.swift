@@ -78,6 +78,13 @@ struct VerdictView: View {
             guard case .saveFailed = vm.stage else { return }
             AccessibilityNotification.Announcement(String(localized: SaveFailedCard.message)).post()
         }
+        // The milestone stamp arrives after the screen does — the standing is read once the verdict
+        // is saved — so VoiceOver is told when it appears (WCAG 4.1.3). Not for the initial value:
+        // reopening a verdict that already carries the stamp finds it by reading the screen.
+        .onChange(of: vm.currentRevision.flatMap(standing.milestone(for:))) { _, milestone in
+            guard let milestone else { return }
+            AccessibilityNotification.Announcement(String(localized: milestone.milestoneLabel)).post()
+        }
     }
 
     /// With motion off a phase changes without animation, so each view carries its own fade.
@@ -99,15 +106,10 @@ struct VerdictView: View {
                     VerdictStampSection(category: category, isProvisional: display.decision.isProvisional)
                         .transition(motion ? AnyTransition(StampSlamTransition()) : Self.fade)
 
-                    if bribeTier != nil {
-                        BribeAcceptedStamp()
-                            .transition(Self.fade)
-                    }
-
-                    if let milestone {
-                        CourtMilestoneStamp(rank: milestone)
-                            .transition(Self.fade)
-                    }
+                    CaseStampsRow(isBribed: bribeTier != nil, milestone: milestone)
+                        .transition(Self.fade)
+                        .animation(.easeInOut(duration: 0.25), value: bribeTier != nil)
+                        .animation(.easeInOut(duration: 0.25), value: milestone)
                 }
 
                 if case .saveFailed = vm.stage {

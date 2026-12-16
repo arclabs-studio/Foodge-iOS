@@ -150,3 +150,9 @@ pushes, streak changes. No new control on Today or onboarding.
 - **The stamp restacks at accessibility sizes**: the rosette moves above the text, so the longest
   Spanish title no longer breaks mid-word. A Dynamic Type cap at AX3 was tried first and removed
   on the accessibility audit (WCAG 1.4.4).
+- **Stamps share a row (owner, 16 Dec 2026).** `CaseStampsRow` holds the bribe and milestone stamps:
+  side by side where they fit, stacked where they do not. Added after the HIG audit counted three
+  inked blocks above the dish.
+- **Accessibility copy (owner, 16 Dec 2026).** The stamp is one element labelled *Rank reached: …,
+  Case No. …* and is announced when it appears on a verdict; the progress bar's value reads *n of m
+  cases*.
