@@ -3626,6 +3626,7 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
   may be partial (D167); a
   `DishCatalogue.version` bump; the entitled pool for selection, the full catalogue for name lookup.
   No per-pack toggle.
+- **Plan:** `docs/migrations/2026-12-19-wu-30-f-plant-based-pack.md` (19 Dec 2026; written, not started).
 - **Inputs / docs:** D139, D156; `memory/decisions/the-catalogue-is-a-domain-constant-not-a-seam.md`;
   D167, D170.
 - **Acceptance:** `everyCategoryOffersEveryDietProfile` holds for the base catalogue alone **and** for
