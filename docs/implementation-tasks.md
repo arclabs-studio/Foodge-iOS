@@ -3602,7 +3602,21 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
     title adds "completo", which the English does not say, and the Spanish `one` form cannot be reached
     while the row shows only from 2 days. No catalogue edit followed, so the units stay
     `machine_translated` (the tool sets that state, not us).
-  - Still owed before close: the owner's hand walk (plan, Verification 4).
+  - **Device sessions, 18 Dec 2026:** `DeviceInteractionSynthesize` → "Session not found" again, right after
+    a successful `DeviceInteractionInstallAndRun`. With the owner's authorization by name, `xcrun simctl`
+    and `osascript` were tried: `simctl` takes screenshots and cannot tap; the simulator display in this
+    Xcode is `DeviceHub.app`, which exposed no window and no UI element to `osascript`. Nothing was tapped.
+  - **Owner's hand walk, first attempt (19 Dec 2026), read from a 31 s screen recording** — iPhone 17 Pro
+    simulator, iOS 27, English, free tier, the store holding one case (16 Dec 2026). Seen: History shows
+    the standing row and the one case, **no locked row and no streak row**; the case opens to Case
+    detail and back; Settings → *Foodge+* opens the sheet, which lists *The full case file*, and the
+    product loads at $3.99. **The walk's four steps were not exercised.** The locked row is drawn only
+    when `HistoryWindow` hides a case (`hasHiddenCases`; the plan says so), and a three-day-old case is
+    inside the window, so there was no row to tap. The agent's walk script said the row would show with
+    this store; that was wrong. Not seen: the row, the sheet opened from the row, a purchase, a refund,
+    demonstration mode.
+  - Still owed before close: a walk with a hidden case. The 16 Dec case leaves the free window on
+    23 Dec 2026 (today plus six earlier days), so the same store can show the row from that date.
 - **Next:** WU-30-E / WU-30-F.
 
 ### WU-30-E ⬜ Alternate app icons
