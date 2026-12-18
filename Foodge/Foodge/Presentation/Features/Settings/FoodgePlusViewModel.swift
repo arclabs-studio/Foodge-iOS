@@ -25,6 +25,9 @@ final class FoodgePlusViewModel {
     }
 
     private(set) var ownsPlus = false
+    /// The catalogue packs owned, as the last applied value reported them. Empty until then, so a
+    /// verdict requested before the first value arrives uses the base pool (D199).
+    private(set) var ownedPacks: Set<CataloguePack> = []
     private(set) var restoreState: RestoreState = .idle
     /// Bribes that still stand, as the last applied value reported them. Decoration only: nothing
     /// that decides a verdict or a dish reads this (D157, D165).
@@ -128,6 +131,7 @@ final class FoodgePlusViewModel {
     private func apply(_ value: Entitlements) {
         applied += 1
         ownsPlus = FoodgeFeature.allCases.allSatisfy(value.owns)
+        ownedPacks = value.ownedPacks
         bribes = value.bribes
     }
 }

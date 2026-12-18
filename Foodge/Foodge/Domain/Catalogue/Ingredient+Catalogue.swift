@@ -46,6 +46,7 @@ extension Ingredient {
     static let rice = Ingredient(id: "ingredient.rice", nameKey: "Rice")
     static let pasta = Ingredient(id: "ingredient.pasta", nameKey: "Pasta")
     static let potato = Ingredient(id: "ingredient.potato", nameKey: "Potato")
+    static let chickpeaFlour = Ingredient(id: "ingredient.chickpeaFlour", nameKey: "Chickpea flour")
 
     // MARK: - Vegetables & fruit
 

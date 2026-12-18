@@ -183,6 +183,9 @@ final class TodayViewModel {
     private var pendingSnapshot: EvidenceSnapshot?
     private var pendingDraft: PreferencesDraft?
 
+    /// Free until told otherwise, so a screen that relays nothing cannot hand out a pack dish (D199).
+    @ObservationIgnored private var ownedPacks: Set<CataloguePack> = []
+
     /// When the current `.evaluating` stage began.
     ///
     /// WU-25-A hand-timed the spinner on a real phone at roughly **51 seconds** and had no
@@ -381,6 +384,12 @@ final class TodayViewModel {
         )
     }
 
+    /// Which catalogue packs join the pool for the next verdict. An already saved verdict is never
+    /// re-picked; a new verdict uses the pool as it stands (D168, D198).
+    func setOwnedPacks(_ packs: Set<CataloguePack>) {
+        ownedPacks = packs
+    }
+
     // MARK: - Finishing
 
     private func finish(decision: VerdictDecision, snapshot: EvidenceSnapshot) async {
@@ -401,7 +410,8 @@ final class TodayViewModel {
         }
 
         let selection = DishSelection.select(
-            from: DishCatalogue.entries,
+            from: DishCatalogue.allEntries,
+            ownedPacks: ownedPacks,
             request: DishSelectionRequest(
                 category: decision.category,
                 constraints: draft.constraints,

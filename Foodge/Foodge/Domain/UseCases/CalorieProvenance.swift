@@ -23,7 +23,7 @@ enum DishCalorieOutcome: Hashable, Sendable {
 /// never rendered as one.
 enum CalorieProvenance {
     /// `references` is a parameter, not a reach into ``CalorieReferenceCatalogue`` — matches
-    /// `DishSelection.select(from:request:...)` taking `entries` as a parameter, so tests can
+    /// `DishSelection.select(from:...)` taking `entries` as a parameter, so tests can
     /// exercise this against a synthetic list.
     static func calories(for variant: DishVariant, references: [CalorieReference]) -> DishCalorieOutcome {
         guard let referenceID = variant.calorieReferenceID else {

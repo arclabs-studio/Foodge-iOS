@@ -1,4 +1,4 @@
-> Status: plan written 19 Dec 2026, **not approved for execution and not started**. The owner chose the pack size (six) and the reading of D170 the same day; D197–D199 below are proposed and are not in the ledger yet — writing them is step 0. Execute in a fresh session, and only after the owner says to start: WU-30-D is still open until its walk on or after 23 Dec 2026.
+> Status: executed 19 Dec 2026 on the owner's go-ahead; D197–D199 are in the ledger. Built and gated (0 warnings, 795/795), **not closed**: renders, `arc-audit-accessibility` and the owner's hand walk are owed — see the WU-30-F evidence in `docs/implementation-tasks.md`. Departures: DESIGN.md has no catalogue section, so the pack rule is in CLAUDE.md; the expected 27 → 33 test breakage did not occur.
 
 # WU-30-F — First catalogue pack: plant-based
 

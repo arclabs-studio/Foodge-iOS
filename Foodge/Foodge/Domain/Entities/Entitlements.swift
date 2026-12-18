@@ -22,4 +22,9 @@ struct Entitlements: Equatable, Sendable {
     func owns(_ feature: FoodgeFeature) -> Bool {
         features.contains(feature)
     }
+
+    /// The catalogue packs whose feature is owned. Empty for ``free``.
+    var ownedPacks: Set<CataloguePack> {
+        Set(CataloguePack.allCases.filter { owns($0.feature) })
+    }
 }

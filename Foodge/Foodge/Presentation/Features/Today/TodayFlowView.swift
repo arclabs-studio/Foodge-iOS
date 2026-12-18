@@ -78,6 +78,12 @@ struct TodayFlowView: View {
         .task(id: vm.currentRevision?.id) {
             await standing.load()
         }
+        // A relay only: the pool is decided in Domain. `initial` so a verdict requested once the
+        // entitlement is known already ranks over the right pool; until then the view model is on
+        // the base pool (D199). A change never re-picks a saved verdict (D198).
+        .onChange(of: foodgePlus.ownedPacks, initial: true) { _, packs in
+            vm.setOwnedPacks(packs)
+        }
         .sheet(isPresented: $isShowingSettings) {
             SettingsView(
                 vm: settings,

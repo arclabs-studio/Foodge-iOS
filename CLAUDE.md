@@ -134,6 +134,12 @@ Never silently relax the diet to find a match — `select` returns nothing rathe
 person will not eat, and every category is required to serve every diet profile, which
 `everyCategoryOffersEveryDietProfile` pins.
 
+**Packs (D197–D199).** Foodge+ adds the plant-based pack: six vegan variants, one in each Treat and
+Balanced family, appended after the 27 base entries so no base index moves. Selection always ranks
+over the full catalogue (`DishCatalogue.allEntries`, modulus 33), owned or not; ownership only
+filters candidates, and it is empty until told otherwise. Name lookup uses the full catalogue, so a
+past pack dish keeps its name after a refund. There is no per-pack toggle.
+
 **Voice (D118, D119).** Witty, encouraging, concise. Jokes about the case, never about a person's
 body, discipline or worth. **Cheat-meal framing is allowed in English**; Spanish says *capricho* and
 never *comida trampa*, which carries exactly the guilt framing that stays banned. Still banned in

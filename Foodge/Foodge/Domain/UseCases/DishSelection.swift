@@ -19,7 +19,7 @@ struct RecentDishSelection: Hashable, Sendable {
 }
 
 /// Everything about the user's own state that ``DishSelection`` needs, bundled to keep
-/// `select(from:request:on:calendar:)` under the constitution's parameter-count ceiling. `entries`
+/// `select(from:ownedPacks:request:on:calendar:)` under the constitution's parameter-count ceiling. `entries`
 /// and the clock stay separate top-level parameters: they describe the catalogue and the moment
 /// being evaluated, not the user.
 struct DishSelectionRequest: Sendable {
@@ -80,14 +80,21 @@ enum DishSelection {
 
     /// Selection order: diet profile → category → avoid the last three days → stable order
     /// rotated by date.
+    ///
+    /// `entries` is the full catalogue, packs included: the rotation index and modulus come from
+    /// it whether or not a pack is owned, so base dishes rank in the same order for everyone
+    /// (D170, D198). `ownedPacks` only decides whether a pack's entries are candidates, and it is
+    /// empty unless the caller says otherwise (D199).
     static func select(
         from entries: [CatalogueEntry],
+        ownedPacks: Set<CataloguePack> = [],
         request: DishSelectionRequest,
         on date: Date,
         calendar: Calendar
     ) -> DishSelectionResult? {
         let catalogueCount = entries.count
         let candidates = Array(entries.enumerated())
+            .filter { $0.element.pack.map(ownedPacks.contains) ?? true }
             .filter { $0.element.category == request.category }
             .filter { $0.element.variant.diets.contains(request.constraints.profile) }
 

@@ -10,7 +10,7 @@ import Foundation
 /// The initial set of verified calorie references (D50), mirroring ``DishCatalogue``'s own shape
 /// (D36): a pure `Domain/Catalogue/` constant, no protocol, no `Data/` implementation.
 ///
-/// None of ``DishCatalogue``'s 27 variants are wired to these — they are specific fast-food menu
+/// None of ``DishCatalogue``'s variants are wired to these — they are specific fast-food menu
 /// items in one market, and the brief is explicit that a reference is never applied to a
 /// different product. The dataset stands alone until a future flow lets a user attach one of
 /// these to a specific meal.

@@ -85,6 +85,7 @@ enough to be useful cold. A note here links back to its ledger number.
 - [[widget-reads-a-snapshot-not-the-store]] — the store stays put; the widget gets a figure-free file
 - [[gamification-counts-the-ritual-never-the-food]] — D194–D196: court standing, and the mechanics that stay rejected
 - [[an-announcement-follows-the-drawn-stamp-not-the-data]] — key a VoiceOver announcement on the state that draws, then ask about the second visit
+- [[a-pack-dish-has-its-own-rotation-slot]] — D197–D199: packs append, base slots never move, free by default
 
 ### Troubleshooting
 - [[healthkit-terminates-without-usage-description]] — a tool said success and changed nothing
@@ -105,3 +106,4 @@ enough to be useful cold. A note here links back to its ledger number.
 - [[2026-11-30-wu-30-0-recency-wiring]]
 - [[2026-12-01-wu-30-a-storekit-foundation]] — StoreKit 2 entitlements with no UI
 - [[2026-12-16-wu-32-court-standing]] — court standing from question to merge, and what closed unverified
+- [[2026-12-19-wu-30-f-plant-based-pack]] — the pack built and gated; renders owed on a broken preview runtime

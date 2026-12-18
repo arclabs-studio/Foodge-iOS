@@ -223,6 +223,9 @@ Status legend: ⬜ not started · 🟦 in progress · ✅ closed green · 🟥 b
 | D194 | **Court standing is the number of distinct local days with at least one saved revision, and the rank is the highest threshold reached in 1 / 5 / 15 / 30 / 60 / 100.** Free on every tier. Computed over every stored case, never the free window. A missed day never lowers it and nothing is shown or said when one is; the only thing that resets it is the person erasing their local data, which empties the cases it is counted from. It reaches no rule, no `select` and no entitlement, and is never logged. | Owner, 11 Dec 2026, planning WU-32. The streak (D192) is owner-only and resets; a progression that only goes up is the retention hook D159 needs, and gating it hides it from the people it is for. Counting verdicts requested stays on D192's side of the line: the ritual, not the food. Rejected: 1/7/30/100/365 (one promotion in the first month); points or badges by category, intake or reason code (a food or body score, D118); streak freezes and loss-framed reminders. |
 | D195 | **A day's case number is the position of its `localDayKey` among all verdict-day keys, ascending; when it equals a D194 threshold, that day's verdict and its filed case carry a stamp naming the case number and the rank reached.** Derived on read, nothing persisted. **Narrows D193:** the locked case-file row still names no count; the standing and the stamp do, on the free tier too. | Owner, 11 Dec 2026. Cases are only ever created for today and never deleted (D155), so a day's position is stable without storing it and needs no schema change. D193's "no count" was about a lock row advertising an empty file, not about hiding how often someone uses the app from themselves. Case keys use the evidence's time zone, so travel can shift a day — the accepted limit of D188. Rejected: rank title with no numbers (hides how near the next rank is); numbers for Foodge+ only. |
 | D196 | **The deck a tapped judge plays is the quips whose unlock rank the person has reached, in declared order; a judge with no standing plays the 8 starter lines.** Supersedes D146's "the deck is every quip". `JudgeReaction` defaults to the starter deck, so a screen that sets nothing cannot show a locked line. | Owner, 11 Dec 2026. `JudgeReactionTests` uses `JudgeQuip.allCases` as its oracle for a fresh judge's deck; that stops being the rule, so the tests are rewritten **first** by `arc-test-engineer` against this decision — a changed rule, not a test bent to pass. Rejected: leaving the tap deck alone and showing one promotion line per rank (the owner chose the growing deck). Every new line still goes through `NarrationValidator` in both languages (`JudgeQuipLocalizationTests` iterates `allCases`). |
+| D197 | **A catalogue entry is base or belongs to exactly one `CataloguePack`; the full catalogue is the base entries followed by every pack's entries.** Base indices therefore never change when a pack ships. The entitled pool is base plus the packs the person owns. Name lookup (`DishCatalogue.entry(id:)`) searches the full catalogue, so a past pack dish still shows its name after a refund (D168). `DishCatalogue.entries` stays the 27 base entries. | Owner, 19 Dec 2026, planning WU-30-F. Keeping `entries` as base leaves the existing count tests (27 entries, 3 per family, 44 ingredients) valid and untouched, and D167 needs "base alone" as a named thing. Rejected: interleaving pack variants inside their family's block — it would move every later base index and so reorder base dishes at release beyond the modulus change. The first pack is six vegan variants, one in each Treat and Balanced family; Light is untouched (D167 allows a partial pack). **Amends D167's test clause:** `everyCategoryOffersEveryDietProfile` is pinned for the base catalogue alone; "base + each pack" is not a separate test, because adding candidates cannot empty a category, so it could not fail once the base test passes. |
+| D198 | **What D170 means in code: the rotation index and modulus come from the full catalogue, owned or not; ownership only filters candidates.** Base dishes never reorder among themselves on a purchase or a refund. Given the same history, an owner's pick differs from a free user's only on nights a pack dish ranks first, and a refund returns exactly the free picks. (Recency still applies: a pack dish eaten in the last three days counts against its family like any other, so a former owner's next picks can differ from a never-owner's until it leaves the window.) Shipping the plant-based pack moves the modulus from 27 to 33 once, for everyone, at release. An already saved verdict is never re-picked; a new verdict uses the pool as it stands. | Owner, 19 Dec 2026. D170 says "a purchase or a refund never moves the pick", which read literally would make the pack invisible. The owner chose this reading: base slots are stable, a pack dish has its own slot and wins when that slot ranks first, and a refund returns exactly the free picks. Rejected: the literal reading (the purchase would change nothing about dinner — the defect this unit exists to fix). |
+| D199 | **Free by default: `DishSelection` and `TodayViewModel` treat the person as owning no pack until told otherwise.** A verdict requested before the entitlement arrives uses the base pool. | Owner, 19 Dec 2026. Same shape as `HistoryViewModel.setCaseFileOwned` (WU-30-D): a screen that sets nothing cannot hand out a paid dish. Rejected: waiting for the entitlement before allowing a verdict — it would block the ritual on StoreKit. |
 
 ---
 
@@ -3626,7 +3629,7 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
   may be partial (D167); a
   `DishCatalogue.version` bump; the entitled pool for selection, the full catalogue for name lookup.
   No per-pack toggle.
-- **Plan:** `docs/migrations/2026-12-19-wu-30-f-plant-based-pack.md` (19 Dec 2026; written, not started).
+- **Plan:** `docs/migrations/2026-12-19-wu-30-f-plant-based-pack.md` (19 Dec 2026; built the same day, **not closed** — see Evidence).
 - **Inputs / docs:** D139, D156; `memory/decisions/the-catalogue-is-a-domain-constant-not-a-seam.md`;
   D167, D170.
 - **Acceptance:** `everyCategoryOffersEveryDietProfile` holds for the base catalogue alone **and** for
@@ -3635,6 +3638,46 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
   fixed date before and after a purchase and a refund.
 - **Tests / verifier:** `foodge-verify`; `arc-constitution-review`.
 - **Evidence:**
+  - Built 19 Dec 2026 on `feature/WU-30-F-plant-based-pack` (D197–D199). Owner approved the six
+    dishes and their Spanish the same day: Lentil burger, Marinara pizza with olives, Mushroom tacos,
+    Chickpea rice bowl, Egg-free potato tortilla, Pasta with garlic mushrooms; one new ingredient,
+    chickpea flour. `DishCatalogue.version` 1.0.0 → 1.1.0; `entries` 27 (unchanged), `allEntries` 33,
+    `ingredients` 44 (unchanged), `allIngredients` 45.
+  - Tests written first by `arc-test-engineer` (5 new suites, 32 new tests): `PlantBasedPackTests`,
+    `PlantBasedPackSelectionTests`, `TodayViewModelPlantBasedPackTests`,
+    `PlantBasedPackLocalizationTests`, `FoodgePlusViewModelOwnedPacksTests`. Three of them did not
+    compile as written (`#expect(…, aString)` where a `Comment` is wanted); fixed with
+    `Comment(rawValue:)`, no assertion changed. **No existing test was edited and none failed**: no
+    test pinned a literal production pick, so the 27 → 33 shift broke nothing.
+  - Gate (final, after the review fixes): `BuildProject` (for testing) OK; `GetBuildLog
+    severity:warning` → **0**; `RunAllTests` **795/795** (763 at WU-32). `arc-verify-ui` got the
+    same 795/795 independently.
+  - Built product (D26): all seven Spanish strings read from the built
+    `Debug-iphonesimulator/Foodge.app/es.lproj/Localizable.strings`. Keys entered by
+    seed-and-delete (D37); the seed file is gone.
+  - `arc-constitution-review`: 0 BLOCKER, 0 MAJOR, 3 MINOR, all fixed — the `setOwnedPacks` doc
+    said "later nights only" (a new verdict the same evening uses the current pool); D198 and the
+    memory note claimed "a refund returns exactly the free picks" without "given the same history"
+    (recency still applies); D167's test clause was dropped without an amendment (now in D197). It
+    traced demonstration mode to the pack end to end (D169) and judged that every new test can fail.
+  - **Acceptance, as met:** base catalogue alone serves every diet (existing test, untouched);
+    "base + each pack" is not a separate test (D197's amendment of D167). A past pack dish resolves
+    by id with nothing owned (`packNamesResolveWithoutOwnership`). The modulus is the full array
+    (`modulusIsTheFullArrayCount`), and own → refund returns the never-owner's pick
+    (`refundReturnsTheFreePick`, empty history).
+  - **Not verified.** Renders: only `TodayFlowView` bare (en, default size, sample data) rendered;
+    every later render crashed at launch — the preview simulator cannot load `libSystem.B.dylib`
+    from the iOS 27.0 runtime volume (`dyld_sim: Library not loaded`), a machine fault, not the
+    diff. So no es / dark / AX5 render of `VerdictDishSection` or `HistoryCaseRow` exists, and no
+    preview can show a pack name anyway (sample data holds base dishes). The longest new Spanish
+    name is 31 characters; the longest already shipped is 35 — an argument, not evidence.
+    `arc-audit-accessibility` was **not run** (it needs those renders; no view layout changed). The
+    `TodayFlowView` relay line has no test and no render behind it.
+  - **Deviation from the plan:** DESIGN.md has no catalogue section, so the pack rule went into
+    CLAUDE.md's product rules ("Packs (D197–D199)") instead.
+  - Still owed before close: renders after the preview runtime is repaired; `arc-audit-accessibility`;
+    the owner's hand walk (demonstration mode until a pack dish appears; then, outside
+    demonstration, refund Foodge+ and reopen that case — the name still shows).
 - **Next:** WU-30-G.
 
 ### WU-30-G ⬜ Free widget and the "What's for dinner?" intent

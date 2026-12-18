@@ -865,6 +865,30 @@
         }
       }
     },
+    "Chickpea flour" : {
+      "comment" : "Ingredient",
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Harina de garbanzo"
+          }
+        }
+      }
+    },
+    "Chickpea rice bowl" : {
+      "comment" : "Dish variant, balanced. Plant-based pack",
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Bol de arroz con garbanzos"
+          }
+        }
+      }
+    },
     "Chickpeas" : {
       "comment" : "Ingredient",
       "extractionState" : "stale",
@@ -1331,6 +1355,18 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Huevo"
+          }
+        }
+      }
+    },
+    "Egg-free potato tortilla" : {
+      "comment" : "Dish variant, balanced. The Spanish potato omelette, made without egg. Plant-based pack",
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Tortilla de patatas sin huevo"
           }
         }
       }
@@ -2302,6 +2338,18 @@
         }
       }
     },
+    "Lentil burger" : {
+      "comment" : "Dish variant, treat. Plant-based pack",
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hamburguesa de lentejas"
+          }
+        }
+      }
+    },
     "Lentil salad" : {
       "comment" : "Dish family, light",
       "localizations" : {
@@ -2427,6 +2475,18 @@
         }
       }
     },
+    "Marinara pizza with olives" : {
+      "comment" : "Dish variant, treat. Plant-based pack",
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pizza marinara con aceitunas"
+          }
+        }
+      }
+    },
     "Mayonnaise" : {
       "comment" : "Ingredient",
       "extractionState" : "stale",
@@ -2541,6 +2601,18 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Champiñón"
+          }
+        }
+      }
+    },
+    "Mushroom tacos" : {
+      "comment" : "Dish variant, treat. Plant-based pack",
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Tacos de champiñones"
           }
         }
       }
@@ -3143,6 +3215,18 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Pasta a la boloñesa"
+          }
+        }
+      }
+    },
+    "Pasta with garlic mushrooms" : {
+      "comment" : "Dish variant, balanced. Plant-based pack",
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pasta con champiñones al ajillo"
           }
         }
       }
