@@ -40,8 +40,14 @@ Plan: `docs/migrations/2026-12-19-wu-30-f-plant-based-pack.md`. Reasoning:
   owner's hand walk are owed.
 - The expected 27 → 33 breakage did not happen: no existing test pinned a literal production pick.
 
+## After the Xcode restart
+
+`arc-verify-ui`: 795/795, 0 warnings, 6 of 7 es AX 5 renders, no visual defect; one render lost to
+the same `dyld_sim` crash, so the restart did not fully cure the preview runtime.
+`arc-audit-accessibility` (report only): 0 BLOCKER, 0 MAJOR, 2 MINOR in untouched code, left for
+the owner. It noticed that no view lists ingredients — the new ingredient name ships unseen.
+
 ## Next
 
-Repair the preview runtime (restart Xcode / remount the runtime), run the owed renders and the
-accessibility audit, owner walk, then PR into `develop`. WU-30-D is still open until its own walk
+Owner walk, then PR into `develop`. WU-30-D is still open until its own walk
 on or after 23 Dec 2026.

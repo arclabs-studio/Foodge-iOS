@@ -3675,8 +3675,25 @@ actually fail, and whether any comment, doc or ledger entry claims more than the
     `TodayFlowView` relay line has no test and no render behind it.
   - **Deviation from the plan:** DESIGN.md has no catalogue section, so the pack rule went into
     CLAUDE.md's product rules ("Packs (D197–D199)") instead.
-  - Still owed before close: renders after the preview runtime is repaired; `arc-audit-accessibility`;
-    the owner's hand walk (demonstration mode until a pack dish appears; then, outside
+  - After the Xcode restart (19 Dec, later): `arc-verify-ui` ⚠️ partial — gate again `BuildProject`
+    OK, `GetBuildLog severity:warning` → **0**, `RunAllTests` **795/795**; 6 of 7 renders, all es on
+    iPhone 18 Pro: `TodayFlowView` dark AX 5; `VerdictDishSection` both previews, light and dark
+    AX 5; `HistoryCaseRow` light and dark AX 5. Names wrap onto two lines, nothing clipped, no
+    `lineLimit` or fixed frame in `DishTitleView`, `VerdictDishSection` or `HistoryCaseRow`.
+    `TodayFlowView` es light default size **not rendered** (two launch timeouts, then the same
+    `dyld_sim` crash — the preview runtime is still intermittent). Only `TodayFlowView` changed in
+    this unit; the component renders show the existing layout holds, with sample-data base dishes.
+    **No render shows a pack name**, so "a 31-character name wraps" rests on the code reading plus
+    the two-line wrap of shorter names.
+  - `arc-audit-accessibility` (report only, from code, no renders of its own): 0 BLOCKER, 0 MAJOR,
+    2 MINOR, both in code this unit did not touch and left for the owner — the comment at
+    `VerdictDishSection.swift:47` says the button label carries the same information as the
+    announcement, but the label names the state, not the dish; `DishTitleView` has no header trait.
+    It also found that **no view lists ingredients**, so "Chickpea flour / Harina de garbanzo" is
+    shipped but not shown anywhere today, and that the seven new Spanish strings carry the
+    catalogue state `machine_translated` (the text is the owner's approved copy; the state is what
+    `StringCatalogEdit` writes, as for every earlier name).
+  - Still owed before close: the owner's hand walk (demonstration mode until a pack dish appears; then, outside
     demonstration, refund Foodge+ and reopen that case — the name still shows).
 - **Next:** WU-30-G.
 
